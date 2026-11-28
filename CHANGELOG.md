@@ -42,10 +42,42 @@ was made and **what it should improve**. Newest first.
 
 | Build | Tag | Run | ZIP size | Status |
 |---|---|---|---|---|
-| **Stable** | [`earth-stable-22`](https://github.com/Skyee06-sys/android_kernel_xiaomi_earth/releases/tag/earth-stable-22) | [#22](https://github.com/Skyee06-sys/android_kernel_xiaomi_earth/actions/runs/46137709296) | 17,295,388 B | ✅ success, 0 annotations |
-| **SUSFS** | [`earth-susfs-5`](https://github.com/Skyee06-sys/android_kernel_xiaomi_earth/releases/tag/earth-susfs-5) | [#5](https://github.com/Skyee06-sys/android_kernel_xiaomi_earth/actions/runs/46137717612) | 17,305,967 B | ✅ success, 0 annotations |
+| **Stable** | [`earth-stable-29`](https://github.com/Skyee06-sys/android_kernel_xiaomi_earth/releases/tag/earth-stable-29) | [#29](https://github.com/Skyee06-sys/android_kernel_xiaomi_earth/actions/runs/46193514983) | 17,295,426 B | ✅ success, 0 annotations |
+| **SUSFS** | [`earth-susfs-10`](https://github.com/Skyee06-sys/android_kernel_xiaomi_earth/releases/tag/earth-susfs-10) | [#10](https://github.com/Skyee06-sys/android_kernel_xiaomi_earth/actions/runs/46193517165) | 17,305,887 B | ✅ success, 0 annotations |
+
+> Superseded: `earth-stable-22` / `earth-susfs-5` — same kernel config, broken
+> installer (KI-013). Do not flash those; the abort is harmless but writes nothing.
 
 📖 Deep dives: [stable-22](changelog/earth-stable-22.md) · [susfs-5](changelog/earth-susfs-5.md)
+
+---
+
+## [stable-29] + [susfs-10] — 2026-11-27 · first flashable ZIPs 🎉
+
+The packaging fixes were built. **These are the first ZIPs from this repository
+that can actually be installed.**
+
+| Build | Tag | Run | Result | ZIP |
+|---|---|---|---|---|
+| Stable | [`earth-stable-29`](https://github.com/Skyee06-sys/android_kernel_xiaomi_earth/releases/tag/earth-stable-29) | [#29 · 46193514983](https://github.com/Skyee06-sys/android_kernel_xiaomi_earth/actions/runs/46193514983) | ✅ success · 0 annotations | 17,295,426 B |
+| SUSFS | [`earth-susfs-10`](https://github.com/Skyee06-sys/android_kernel_xiaomi_earth/releases/tag/earth-susfs-10) | [#10 · 46193517165](https://github.com/Skyee06-sys/android_kernel_xiaomi_earth/actions/runs/46193517165) | ✅ success · 0 annotations | 17,305,887 B |
+
+**Kernel configuration is unchanged.** Requested options remain **147** (stable)
+/ **163** (SUSFS), and `build-config.txt` is exactly the same size as the
+superseded builds — **151,427 B** and **152,043 B**. Only the installer changed.
+
+Every step passed in both runs, including *Package AnyKernel3*, whose installer
+checks are now **hard failures**: `BLOCK=boot;`, `IS_SLOT_DEVICE=auto;`,
+earth/aether device lock, no OMAP path, no example label, no example ramdisk
+patching, `dump_boot;` and `write_boot;` present. A wrong installer would have
+failed the build instead of publishing.
+
+⚠️ **Still not boot-tested.** Compilation, config verification and symbol checks
+do not prove runtime behaviour. KI-001 remains open. Back up your boot partition
+and keep your ROM ZIP available before flashing.
+
+Per-build notes: [earth-stable-29.md](changelog/earth-stable-29.md) ·
+[earth-susfs-10.md](changelog/earth-susfs-10.md)
 
 ---
 

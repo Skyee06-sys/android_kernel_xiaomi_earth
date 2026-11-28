@@ -28,7 +28,7 @@ repository is a measurement. Boot behaviour is unverified until tested on device
 
 ## 📦 Which build has what
 
-| Feature group | Stable `earth-stable-22` | SUSFS `earth-susfs-5` |
+| Feature group | Stable `earth-stable-29` | SUSFS `earth-susfs-10` |
 |---|:---:|:---:|
 | Everything below except SUSFS | ✅ | ✅ |
 | SUSFS v1.5.5 | ❌ | ✅ |
@@ -177,7 +177,7 @@ logs `energy model register result %d` at the line cited above.
 |---|---|---|---|
 | **KernelSU-Next** (legacy) | **Enabled** | `KSU=y`, `KSU_MANUAL_HOOK=y`, `KSU_KPROBES_HOOK=n` | Cloned at build time; symlinked to `drivers/kernelsu` |
 | **`path_umount` backport** | **Enabled** | — | Backported 5.9 API into `fs/namespace.c`; required or the kernel will not link |
-| **SUSFS v1.5.5** | **Experimental** | 13 options `=y`, 3 `=n` | `scripts/port_susfs.py`; **`earth-susfs-5` only** |
+| **SUSFS v1.5.5** | **Experimental** | 13 options `=y`, 3 `=n` | `scripts/port_susfs.py`; **`earth-susfs-10` only** |
 | SELinux | **Enabled** | `SECURITY_SELINUX=y`, `…_DEVELOP=y`, `…_AVC_STATS=y` *(stock)* | `security/selinux/` |
 | Hardening suite | **Enabled** | see [SECURITY.md](SECURITY.md) | `security/Kconfig`, `arch/arm64/Kconfig` |
 | **`SECURITY_YAMA`** | Available-but-disabled | `n` | `security/yama/yama_lsm.c` present. **Kept off** pending KernelSU-Next / root-tool / debugging compatibility verification |

@@ -26,8 +26,8 @@
 
 | Build | What you get | Link |
 |---|---|---|
-| 🟢 **Stable** | Root + all performance features. **No SUSFS.** Recommended daily driver. | **[earth-stable-22](https://github.com/Skyee06-sys/android_kernel_xiaomi_earth/releases/tag/earth-stable-22)** |
-|  **SUSFS experimental** | Everything in stable **+ SUSFS v1.5.5** for root hiding. Pre-release. | **[earth-susfs-5](https://github.com/Skyee06-sys/android_kernel_xiaomi_earth/releases/tag/earth-susfs-5)** |
+| 🟢 **Stable** | Root + all performance features. **No SUSFS.** Recommended daily driver. | **[earth-stable-29](https://github.com/Skyee06-sys/android_kernel_xiaomi_earth/releases/tag/earth-stable-29)** |
+|  **SUSFS experimental** | Everything in stable **+ SUSFS v1.5.5** for root hiding. Pre-release. | **[earth-susfs-10](https://github.com/Skyee06-sys/android_kernel_xiaomi_earth/releases/tag/earth-susfs-10)** |
 
 Two **separate** ZIPs from two separate workflows. SUSFS can never leak into the
 stable build. Each release also ships `REVISIONS.txt` (exact source SHAs) and
@@ -95,7 +95,7 @@ The ZIP is locked to `earth`/`aether` and **refuses to flash** elsewhere.
 | 📗 [KERNEL_DETAILS.md](KERNEL_DETAILS.md) | Technical reference, toolchain, manager certificate |
 | 🗺️ [FEATURES_LEFT.md](FEATURES_LEFT.md) | Roadmap — approved phases and what remains |
 | 🔍 [FINAL_KERNEL_REPORT.md](FINAL_KERNEL_REPORT.md) | The original 9-step audit |
-| 🚀 [stable-22](changelog/earth-stable-22.md) · 🧪 [susfs-5](changelog/earth-susfs-5.md) | Per-release deep dives |
+| 🚀 [stable-22](changelog/earth-stable-29.md) · 🧪 [susfs-5](changelog/earth-susfs-10.md) | Per-release deep dives |
 | 🏗️ [BUILD-LEDGER.md](changelog/BUILD-LEDGER.md) | Every CI run **including failures**, with post-mortems |
 | ❌ [DISABLED.md](changelog/DISABLED.md) | Declined features with reasons |
 | 📝 [TEMPLATE.md](changelog/TEMPLATE.md) | How the next entry gets written |

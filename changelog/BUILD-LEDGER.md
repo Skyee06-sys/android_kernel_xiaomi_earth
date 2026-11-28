@@ -10,6 +10,16 @@ useful part of this project's history.
 
 ---
 
+## ✅ Packaging fixed and rebuilt — 2026-11-27
+
+Stable **#29** and SUSFS **#10** were dispatched manually and both completed with
+**0 annotations**. These are the first flashable ZIPs this repo has produced.
+The kernel configuration is byte-for-byte the same size as #22 / susfs-5
+(151,427 B / 152,043 B `build-config.txt`); only the AnyKernel3 installer changed.
+See post-mortem 9 below for what was wrong.
+
+---
+
 ## ↩️ Reverted to this configuration — 2026-11-27
 
 Phases B, C1, C2 and C3 were **reverted in full**. Both workflows are now
@@ -30,8 +40,12 @@ the code that exposed them.
 
 | Build | Tag | Run ID | Result | ZIP |
 |---|---|---|---|---|
-| Stable | `earth-stable-22` | [46137709296](https://github.com/Skyee06-sys/android_kernel_xiaomi_earth/actions/runs/46137709296) | ✅ success · 0 annotations | 17,295,388 B |
-| SUSFS | `earth-susfs-5` | [46137717612](https://github.com/Skyee06-sys/android_kernel_xiaomi_earth/actions/runs/46137717612) | ✅ success · 0 annotations | 17,305,967 B |
+| Stable | `earth-stable-29` | [46193514983](https://github.com/Skyee06-sys/android_kernel_xiaomi_earth/actions/runs/46193514983) | ✅ success · 0 annotations | 17,295,426 B |
+| SUSFS | `earth-susfs-10` | [46193517165](https://github.com/Skyee06-sys/android_kernel_xiaomi_earth/actions/runs/46193517165) | ✅ success · 0 annotations | 17,305,887 B |
+
+Superseded by the above (same config, broken installer — KI-013):
+`earth-stable-22` (run 46137709296, 17,295,388 B) and `earth-susfs-5`
+(run 46137717612, 17,305,967 B).
 
 ---
 
