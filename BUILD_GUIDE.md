@@ -61,8 +61,7 @@ gh run watch <run-id>
 5. Verify                    image, AArch64, configs, string values, symbols
 6. Package AnyKernel3        locked to earth / aether
 7. Upload Artifact           actions/upload-artifact@v7
-8. Validate artifacts        unzip -t, image, device lock, SHA256SUMS
-9. Publish Release           gh release create (+ --prerelease for SUSFS/experimental)
+8. Publish Release           gh release create (+ --prerelease for SUSFS)
 ```
 
 ### Compiler invocation
@@ -77,7 +76,7 @@ KCFLAGS="-Wno-error"
 
 `-Wno-error` is required: the MTK vendor tree emits many warnings and `-Werror`
 would make the build impossible. ⚠️ Warning **counts are not yet reported** —
-tracked as [KI-010](KNOWN_ISSUES.md) and scheduled for Phase B.
+tracked as [KI-010](KNOWN_ISSUES.md). No fix is scheduled.
 
 ---
 
@@ -143,95 +142,25 @@ candidate, and diff. That reveals side effects per feature. See
 | `Earth-Lineage24-KSUNext[-SUSFS-EXPERIMENTAL].zip` | AnyKernel3 flashable package |
 | `REVISIONS.txt` | kernel/KSU SHAs, build UTC; SUSFS also records `susfs_version`, `susfs_remote`, `susfs_sha`, `sus_su` |
 | `build-config.txt` | the complete `.config` actually built |
-| `SHA256SUMS.txt` | SHA256 of the ZIP, REVISIONS and build-config |
 
 Release assets are public — **no GitHub sign-in**. Actions artifacts require
 sign-in and expire after 90 days, which is why releases are used for distribution.
 
 ---
 
-## 🔧 Phase B hardening (implemented, awaiting first green run)
+## 🚧 Current CI limitations (open, no fix scheduled)
 
-> **Status:** written and statically validated, **not yet confirmed by a
-> successful build**. The first attempt (stable #23 / SUSFS #6 / experimental #1)
-> failed at `Restore ccache` because the cache key was built from
-> `github.workflow` — the display *name*, which contains commas — and
-> `actions/cache` rejects commas. Now keyed by a fixed `CACHE_SLUG`.
-> See [post-mortem 7](changelog/BUILD-LEDGER.md).
+> Phase B addressed these briefly and was then **reverted** on 2026-11-27, so
+> all of them still apply.
 
-| Improvement | Detail |
+| Issue | Tracking |
 |---|---|
-| **Pinned clang** | `CLANG_VERSION='18'` (stable/SUSFS), `'16'` (experimental). Uses `clang-N`, `ld.lld-N`, `llvm-*-N`; falls back with a `::warning` if absent. Actual version recorded in `REVISIONS.txt`. |
-| **Pinned GCC binutils** | LineageOS GitHub mirrors at fixed SHAs `5e030ea` / `111258a`, checked out detached and validated with `test -x` |
-| **ccache** | `actions/cache@v5` (Node 24), keyed `ccache-<CACHE_SLUG>-clang<N>-<sha>` with prefix restore-keys. `CC="ccache …"`, `CCACHE_COMPILERCHECK=content`, `CCACHE_MAXSIZE=2G`, stats printed. **Keys must be comma-free** — hence the slug, not the workflow title. |
-| **Timeout** | `timeout-minutes: 60` |
-| **Concurrency** | per workflow+ref, `cancel-in-progress: true` |
-| **Warning accounting** | total count + top `[-W…]` categories; `-Wno-error` retained because the vendor tree requires it |
-| **Build duration** | measured, reported in summary and `REVISIONS.txt` |
-| **Artifact validation** | `unzip -t` integrity, image present, **device lock asserted**, REVISIONS/config present — all fail the build |
-| **Checksums** | `SHA256SUMS.txt` published as a release asset |
-| **Job summary** | `$GITHUB_STEP_SUMMARY` tables for metrics and validation |
-
-### Local source patches
-
-CI applies source patches through asserting, idempotent scripts — never with a
-blind `patch` call:
-
-| Script | Applied to | Purpose |
-|---|---|---|
-| `scripts/port_susfs.py` | SUSFS build only | Port SUSFS v1.5.5 onto earth + KernelSU-Next legacy |
-| `scripts/fix_skmsg_order.py` | **all three builds** | Restore upstream declaration order in `net/core/skmsg.c`, required by `CONFIG_BPF_STREAM_PARSER=y` |
-
-Run the skmsg fix by hand against a checkout:
-
-```bash
-python3 scripts/fix_skmsg_order.py --kernel-dir kernel --check   # report only
-python3 scripts/fix_skmsg_order.py --kernel-dir kernel           # apply + print diff
-```
-
-It is idempotent, asserts pure code motion, and exits non-zero if the tree does
-not match the expected upstream body.
-
-### Two workflows only
-
-| | Stable | SUSFS |
-|---|---|---|
-| File | `.github/workflows/blank.yml` | `.github/workflows/susfs.yml` |
-| Trigger | push to `main` (docs/tools excluded) + manual | **manual only** |
-| Compiler | pinned **clang-18** | pinned **clang-18** |
-| Tag | `earth-stable-<n>` | `earth-susfs-<n>` |
-| Release type | normal | **pre-release** |
-
-> The LTO/CFI/SCS experimental workflow was **removed** on 2026-11-27 by project
-> decision. There is no third build. LTO/CFI/SCS were never built or tested.
-
----
-
-### Static checks to run before dispatching a workflow change
-
-A CI edit deserves the same review as a kernel edit. These are free; a failed
-17-minute runner is not.
-
-```bash
-# YAML parses, and the triggers are what you expect
-python3 -c "import yaml; d=yaml.safe_load(open('.github/workflows/blank.yml')); print(d[True])"
-
-# every run: block is valid bash, every embedded verifier is valid python
-python3 - <<'EOF'
-import yaml, re, subprocess, textwrap
-d = yaml.safe_load(open('.github/workflows/blank.yml'))
-for st in d['jobs']['build']['steps']:
-    if 'run' not in st: continue
-    s = re.sub(r'\$\{\{[^}]*\}\}', 'GHEXPR', st['run'])
-    subprocess.run(['bash','-n'], input=s, text=True, check=True)
-    for m in re.finditer(r"<< 'PYEOF'\n(.*?)\n\s*PYEOF", s, re.S):
-        compile(textwrap.dedent(m.group(1)), '<verifier>', 'exec')
-print('OK')
-EOF
-```
-
-Also remember: **cache keys may not contain commas**, and `github.workflow` is
-the workflow's title, not its filename.
+| clang version unpinned | [KI-007](KNOWN_ISSUES.md) |
+| GCC toolchain cloned from `-b master` | KI-007 |
+| No ccache — full ~17 min rebuild each time | KI-008 |
+| No `timeout-minutes` / `concurrency` | KI-009 |
+| Warning counts not reported | KI-010 |
+| No SHA256 checksums | KI-011 |
 
 ---
 

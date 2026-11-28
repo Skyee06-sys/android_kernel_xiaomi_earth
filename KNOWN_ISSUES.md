@@ -65,73 +65,71 @@ The module exposes these toggles regardless of kernel support. **Leave them off.
 
 ---
 
-## 🟢 Addressed in Phase B — build/tooling
-
-> These are implemented in the workflows, but **none is confirmed yet**. The
-> first attempt (stable #23, SUSFS #6, experimental #1) failed at `Restore ccache`
-> — a comma in the cache key — **before the compiler ran**. That key is now fixed.
-> Each item below stays open until a build actually reaches the compile step and
-> its job summary / `REVISIONS.txt` shows the expected evidence. Code written is
-> not the same as behaviour observed.
+## 🟡 Open — build/tooling
 
 ### KI-007 · Toolchain versions are not pinned
 
 | | |
 |---|---|
-| **Status** | 🟡 Pinned clang + fixed GCC mirror SHAs are in the workflow; **unconfirmed** — no build has reached the compile step yet. |
+| **Status** | **Open** — no fix scheduled |
 | **Evidence** | `apt-get install clang` (unversioned); GCC binutils cloned with `-b master` from `android.googlesource.com` |
 | **Impact** | Builds are not reproducible over time; an upstream clang bump can break the build without any repo change |
-| **Plan** | Pin clang and the toolchain commit in Phase B |
+| **Possible fix** | Pin clang and the toolchain commit — not scheduled |
 
 ### KI-008 · No build cache
 
 | | |
 |---|---|
-| **Status** | 🟡 ccache + `actions/cache@v5` with a comma-free key; **unconfirmed** — the first attempt failed in this very step. |
+| **Status** | **Open** — no fix scheduled |
 | **Impact** | Every build is a full ~17-minute compile |
-| **Plan** | ccache + `actions/cache` |
+| **Possible fix** | ccache + `actions/cache` — not scheduled |
 
 ### KI-009 · No job timeout or concurrency guard
 
 | | |
 |---|---|
-| **Status** | 🟡 `timeout-minutes: 60` + concurrency are in the workflow; **unconfirmed** in a completed run. |
+| **Status** | **Open** — no fix scheduled |
 | **Impact** | A hung job can consume the 6-hour default; superseded pushes waste runners |
-| **Plan** | `timeout-minutes` + `concurrency` with cancel-in-progress |
+| **Possible fix** | `timeout-minutes` + `concurrency` with cancel-in-progress — not scheduled |
 
 ### KI-010 · Compiler warnings are not surfaced
 
 | | |
 |---|---|
-| **Status** | 🟡 Counting/reporting is implemented (and a `0\n0` counter bug was fixed); **unconfirmed** — no compile log produced yet. |
+| **Status** | **Open** — no fix scheduled |
 | **Evidence** | `KCFLAGS="-Wno-error"` |
 | **Why it exists** | The MTK vendor tree emits many warnings; `-Werror` would make the build impossible |
 | **Problem** | Warning counts are never reported, so a genuine new warning is invisible |
-| **Plan** | Keep `-Wno-error` but **count and report** warnings in the job summary |
+| **Possible fix** | Keep `-Wno-error` but count and report warnings — not scheduled |
 
 ### KI-011 · No artifact checksums
 
 | | |
 |---|---|
-| **Status** | 🟡 `SHA256SUMS.txt` generation is implemented; **unconfirmed** — no artifact has been validated yet. |
+| **Status** | **Open** — no fix scheduled |
 | **Impact** | Download integrity cannot be verified |
-| **Plan** | Publish SHA256 alongside each release asset |
+| **Possible fix** | Publish SHA256 alongside each release asset — not scheduled |
 
 ---
 
-### KI-012 · In-tree `skmsg.c` use-before-declaration (vendor defect)
+## 📋 Latent tree defects — recorded, not patched
+
+### KI-012 · `skmsg.c` use-before-declaration (vendor defect, currently harmless)
 
 | | |
 |---|---|
-| **Status** | 🟢 **Patched by CI** — `scripts/fix_skmsg_order.py`, pending a green build |
-| **Severity** | Build-breaking, but only when `CONFIG_BPF_STREAM_PARSER=y` |
-| **Evidence** | `net/core/skmsg.c`: call at **L791**, definition at **L812**, no forward declaration |
-| **Compiler output** | `error: implicit declaration of function 'sk_psock_from_strp' [-Werror,-Wimplicit-function-declaration]`, then `incompatible integer to pointer conversion`, then `static declaration … follows non-static declaration` |
-| **Why it was invisible** | The whole block is inside `#if IS_ENABLED(CONFIG_BPF_STREAM_PARSER)`, which the stock `earth_defconfig` leaves off — the code is never compiled |
-| **Not our bug** | This is a mis-ordered backport in the LineageOS tree. Upstream **v5.4** has the definition at **L681**, *before* its callers (L741/L766). The author added a prototype for `sk_psock_done_strp` (L574) but forgot this one. |
-| **Fix** | Move the definition above its first caller — upstream ordering restored. **Pure code motion**, body byte-identical to upstream. |
-| **Regression review** | Line multiset, byte length and brace balance unchanged; same `#if` region; text outside the region unchanged; with the option off the preprocessed output is **identical**. Idempotent; tampered input fails loudly. |
-| **Affected builds** | All three (stable #24, SUSFS #7, experimental #2 failed identically) |
+| **Status** | **Latent — not patched.** Harmless in the current configuration. |
+| **Severity** | Build-breaking, but **only** if `CONFIG_BPF_STREAM_PARSER=y` |
+| **Evidence** | `net/core/skmsg.c`: `sk_psock_strp_read()` at L789 calls `sk_psock_from_strp()` at **L791**, but the definition is at **L812**, with no forward declaration |
+| **Compiler output** | `error: implicit declaration of function 'sk_psock_from_strp' [-Werror,-Wimplicit-function-declaration]`, then `incompatible integer to pointer conversion`, then `static declaration … follows non-static declaration`. Plain `-Wno-error` does not undo clang's *default-error* diagnostics. |
+| **Why it is invisible today** | The whole block is inside `#if IS_ENABLED(CONFIG_BPF_STREAM_PARSER)`, which this build leaves **off** — the code is never compiled. |
+| **Not our bug** | A mis-ordered backport in the LineageOS tree. Upstream `torvalds/linux` **v5.4** defines it at **L681**, *before* its callers (L743/L766), and the function body here is **byte-identical** to upstream. The author added a prototype for `sk_psock_done_strp` (L574) but missed this one. |
+| **History** | Phase C2 enabled `BPF_STREAM_PARSER` and hit this. A fix script existed; both were **reverted on 2026-11-27**. |
+| **If you ever enable it** | Move the `sk_psock_from_strp()` definition above `sk_psock_strp_read()`, inside the same `#if` region. That is pure code motion and restores upstream ordering. |
+
+> Kept because it is a real finding about the vendor tree, even though the code
+> that exposed it was reverted. See post-mortem 8 in
+> [changelog/BUILD-LEDGER.md](changelog/BUILD-LEDGER.md).
 
 ---
 
@@ -145,7 +143,7 @@ The module exposes these toggles regardless of kernel support. **Leave them off.
 | **`SECURITY_YAMA=n`** | Held off deliberately until KernelSU-Next, debugger and root-tool compatibility is verified. |
 | **`MODULE_SIG=n`** | Enabling it auto-generates a signing key per build, breaking reproducibility, and does nothing without `SIG_FORCE`. |
 | **SUSFS build is manual-only** | `workflow_dispatch` exclusively, so experimental code can never enter a stable release automatically. |
-| **Uclamp granularity is 5** | Stock default. Raising to 20 is approved for Phase C1, not yet applied. |
+| **Uclamp granularity is 5** | Stock default, deliberately kept. Raising to 20 was reverted with Phase C1. |
 
 ---
 

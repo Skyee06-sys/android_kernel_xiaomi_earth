@@ -8,10 +8,10 @@ kconfiglib, not hand-written.
 |---|---|
 | Base | `arch/arm64/configs/earth_defconfig` @ `lineage-24.0` |
 | Kernel | Linux **4.19.325**, arm64 |
-| Requested options (stable) | **163** |
-| Changed vs stock | **158** |
+| Requested options (stable) | **147** |
+| Changed vs stock | **142** |
 | Already stock (request was a no-op) | **5** |
-| Requested options (SUSFS build) | **179** (163 + 16 SUSFS) |
+| Requested options (SUSFS build) | **163** (147 + 16 SUSFS) |
 
 ---
 
@@ -76,12 +76,12 @@ features, and the changelog does not count them as additions.
 | `BPF_STREAM_PARSER` | C2 | selects `STREAM_PARSER=y` |
 | `BLK_DEV_THROTTLING` | C2 | adds `BLK_DEV_THROTTLING_LOW=n` |
 | `NF_CONNTRACK_TIMEOUT` | C2 | adds `NF_CT_NETLINK_TIMEOUT=n` |
-| `BLK_WBT` | held back — not scheduled | auto-selects `BLK_WBT_MQ=y` |
-| `F2FS_FS_COMPRESSION` | held back — not scheduled | auto-selects LZ4 + LZO + ZSTD |
-| `LTO_CLANG`, `CFI_CLANG`, `SHADOW_CALL_STACK` | **declined — not pursued** | require clang + lld; never built or tested |
-| `FUNCTION_TRACER` | held back — not scheduled | pulls `FUNCTION_GRAPH_TRACER`, `FTRACE_MCOUNT_RECORD` |
-| `TRANSPARENT_HUGEPAGE` | held back — not scheduled | defaults to `THP_ALWAYS=y` — must force `MADVISE` |
-| `CPU_THERMAL`, `PM_AUTOSLEEP` | held back — not scheduled | config-clean but runtime conflict risk |
+| `BLK_WBT` | not scheduled | auto-selects `BLK_WBT_MQ=y` |
+| `F2FS_FS_COMPRESSION` | not scheduled | auto-selects LZ4 + LZO + ZSTD |
+| `LTO_CLANG`, `CFI_CLANG`, `SHADOW_CALL_STACK` | **declined** | require clang + lld; never built or tested |
+| `FUNCTION_TRACER` | not scheduled | pulls `FUNCTION_GRAPH_TRACER`, `FTRACE_MCOUNT_RECORD` |
+| `TRANSPARENT_HUGEPAGE` | not scheduled | defaults to `THP_ALWAYS=y` — must force `MADVISE` |
+| `CPU_THERMAL`, `PM_AUTOSLEEP` | not scheduled | config-clean but runtime conflict risk |
 
 **Method:** each candidate was resolved *individually* against the baseline and
 the full config diffed, so the side effects above are observed, not guessed.
@@ -113,8 +113,8 @@ CI then asserts, in the **final** `out/.config`:
 
 | Option | Stock defconfig | Built | Requested |
 |---|---|---|---|
-| `KSU` | — | **y** | y |
-| `KSU_MANUAL_HOOK` | — | **y** | y |
+| `KSU` | — | **absent** | y |
+| `KSU_MANUAL_HOOK` | — | **absent** | y |
 | `KSU_KPROBES_HOOK` | — | **absent** | n |
 | `SECURITYFS` | y | **y** | y |
 | `TCP_CONG_ADVANCED` | — | **y** | y |
@@ -260,80 +260,6 @@ CI then asserts, in the **final** `out/.config`:
 | `TASK_IO_ACCOUNTING` | — | **y** | y |
 | `SCHEDSTATS` | y | **y** | y |
 | `DEFAULT_BBR` | — | **y** | y |
-| `UCLAMP_BUCKETS_COUNT` | — | **20** | 20 |
-| `SLAB_FREELIST_RANDOM` | — | **y** | y |
-| `SLAB_FREELIST_HARDENED` | — | **y** | y |
-| `FORTIFY_SOURCE` | — | **y** | y |
-| `BPF_UNPRIV_DEFAULT_OFF` | — | **y** | y |
-| `HARDENED_USERCOPY_FALLBACK` | — | **n** | n |
-| `IDLE_PAGE_TRACKING` | — | **y** | y |
-| `BLK_CGROUP_IOLATENCY` | — | **y** | y |
-| `PACKET_DIAG` | — | **y** | y |
-| `INET_UDP_DIAG` | — | **y** | y |
-| `INET_RAW_DIAG` | — | **y** | y |
-| `CGROUP_NET_PRIO` | — | **y** | y |
-| `TLS` | — | **y** | y |
-| `BPF_STREAM_PARSER` | — | **y** | y |
-| `BLK_DEV_THROTTLING` | — | **y** | y |
-| `NF_CONNTRACK_TIMEOUT` | — | **y** | y |
-
----
-
-## ✅ Phase C1 + C2 — now applied (before → after)
-
-| Option | Before | After | Side effect observed |
-|---|---|---|---|
-| `UCLAMP_BUCKETS_COUNT` | `5` | **`20`** | none |
-| `SLAB_FREELIST_RANDOM` | `n` | **`y`** | none |
-| `SLAB_FREELIST_HARDENED` | `n` | **`y`** | none |
-| `FORTIFY_SOURCE` | `n` | **`y`** | `PROFILE_ALL_BRANCHES` choice entry disappears |
-| `BPF_UNPRIV_DEFAULT_OFF` | `n` | **`y`** | none |
-| `HARDENED_USERCOPY_FALLBACK` | **`y`** | **`n`** | none — makes existing hardening strict |
-| `IDLE_PAGE_TRACKING` | `n` | **`y`** | none |
-| `BLK_CGROUP_IOLATENCY` | `n` | **`y`** | none |
-| `PACKET_DIAG` | `n` | **`y`** | none |
-| `INET_UDP_DIAG` | `n` | **`y`** | none |
-| `INET_RAW_DIAG` | `n` | **`y`** | none |
-| `CGROUP_NET_PRIO` | `n` | **`y`** | none |
-| `TLS` | `n` | **`y`** | selects `STREAM_PARSER=y`; `TLS_DEVICE=n` |
-| `BPF_STREAM_PARSER` | `n` | **`y`** | selects `STREAM_PARSER=y` |
-| `BLK_DEV_THROTTLING` | `n` | **`y`** | `BLK_DEV_THROTTLING_LOW=n` |
-| `NF_CONNTRACK_TIMEOUT` | `n` | **`y`** | `NF_CT_NETLINK_TIMEOUT=n` |
-
-**Aggregate regression review:** 5 unrequested changes, all listed above and all
-predicted. **Zero** previously-enabled options were lost. Guards confirmed unchanged:
-`DEBUG_FS=n`, `NFS_FS=n`, `NFSD=n`, `NFT_COMPAT=y`, `THERMAL_WRITABLE_TRIPS=y`,
-`ZRAM_MEMORY_TRACKING=n`, `SCHED_AUTOGROUP=n`, `TRANSPARENT_HUGEPAGE=n`,
-`MODULE_SIG=n`, and **`LTO_CLANG=n` in both builds** (LTO/CFI/SCS declined).
-
-### Verifier now asserts `=n` too
-
-Requesting `=n` is only meaningful if checked: Kconfig can re-enable a symbol via
-`default y` or a `select`. The verifier now validates explicitly-disabled options
-in the final `.config` alongside `=y` and string/numeric values.
-
-Dry run: **159 `=y` + 2 `=n` + 2 string/numeric**, exit 0.
-
----
-
-## ❌ LTO / CFI / SCS — declined, not pursued
-
-**Removed from the project on 2026-11-27 by decision.** The separate
-experimental workflow that briefly carried these options has been deleted.
-There are now **two builds only**: stable and SUSFS. Both set these to `n`.
-
-| Option | Value in both builds | Availability evidence (recorded for accuracy, not as a plan) |
-|---|---|---|
-| `LTO_CLANG` | `n` | `arch/arm64/Kconfig:61`; `Makefile:864-877` |
-| `THINLTO` | `n` | `arch/arm64/Kconfig:62`; `arch/Kconfig:514` |
-| `CFI_CLANG` | `n` | `arch/Kconfig:560`; `Makefile:894-904` |
-| `CFI_PERMISSIVE` | `n` | would make violations WARN instead of panic |
-| `SHADOW_CALL_STACK` | `n` | `arch/arm64/Kconfig:63,988` (clang ≥7); `asm/scs.h` |
-
-These symbols **are** selectable with clang+lld — the earlier claim that Kconfig
-drops them was wrong and stays corrected. But they were **never built and never
-tested** on this tree, so no statement is made about whether they work. They are
-recorded as *available-but-disabled / declined*, not as experimental or planned.
 
 ---
 

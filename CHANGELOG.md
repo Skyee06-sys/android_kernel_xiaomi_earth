@@ -49,7 +49,70 @@ was made and **what it should improve**. Newest first.
 
 ---
 
-## [Scope change] — 2026-11-27 · LTO/CFI/SCS experimental build dropped
+## [Full revert] — 2026-11-27 · back to the stable-22 / susfs-5 configuration
+
+❌ **Phases B, C1, C2 and C3 were reverted in full** by project decision. The
+builds are back to the exact source state that produced `earth-stable-22` and
+`earth-susfs-5`.
+
+### What was removed
+
+| Area | Removed |
+|---|---|
+| **Phase B** | clang pinning, GCC SHA pinning, ccache + `actions/cache`, `timeout-minutes`, `concurrency`, warning accounting, build-duration metrics, job summaries, artifact-validation step, `SHA256SUMS.txt`, extra `REVISIONS.txt` fields, the extra checkout step |
+| **Phase C1** (12) | `UCLAMP_BUCKETS_COUNT=20`, `SLAB_FREELIST_RANDOM`, `SLAB_FREELIST_HARDENED`, `FORTIFY_SOURCE`, `BPF_UNPRIV_DEFAULT_OFF`, `HARDENED_USERCOPY_FALLBACK=n`, `IDLE_PAGE_TRACKING`, `BLK_CGROUP_IOLATENCY`, `PACKET_DIAG`, `INET_UDP_DIAG`, `INET_RAW_DIAG`, `CGROUP_NET_PRIO` |
+| **Phase C2** (4) | `TLS`, `BPF_STREAM_PARSER`, `BLK_DEV_THROTTLING`, `NF_CONNTRACK_TIMEOUT` |
+| **Phase C3** | `experimental.yml` deleted (LTO / ThinLTO / CFI / SCS) |
+| **Scripts** | `scripts/fix_skmsg_order.py` deleted — only needed because C2 enabled `BPF_STREAM_PARSER`. Also removed a stray committed `.pyc`. |
+
+### Verified, not assumed
+
+| Check | Result |
+|---|---|
+| `blank.yml` vs commit `2fc7655` | **byte-identical** (`diff -q`) |
+| `susfs.yml` vs commit `2fc7655` | **byte-identical** (`diff -q`) |
+| Requested options | stable **147**, SUSFS **163** — matches `KERNEL_CONFIG.md` |
+| Phase B / C leftovers in either workflow | **none** |
+| Steps per workflow | 8 (stable) / 9 (SUSFS), as at `2fc7655` |
+| `scripts/port_susfs.py`, `tools/verify_device.sh` | unchanged from `2fc7655` |
+| Shell syntax of every `run:` block | passes `bash -n` |
+
+### Why
+
+Roughly half of C1/C2 was server/container functionality that nothing on a phone
+uses without explicit userspace setup — feature-list padding rather than benefit.
+`HARDENED_USERCOPY_FALLBACK=n` also carried real bootloop risk on a vendor tree
+that has never been boot-tested. Rather than keep unproven additions, the project
+returns to the last configuration known to build cleanly.
+
+### What did NOT change
+
+* Published releases: **`earth-stable-22`** and **`earth-susfs-5`**, untouched.
+* All documentation and the full changelog / build-ledger history, including
+  every failure post-mortem. Knowledge is kept; code is reverted.
+* `SECURITY_YAMA=n` — still held pending KernelSU-Next / root-tool verification.
+
+### Honest status
+
+**No build of B/C1/C2 ever succeeded**, so nothing was lost from any published
+ZIP — those options were never in a release. The three real defects found along
+the way stay documented: the comma-in-cache-key bug, the `skmsg.c`
+use-before-declaration bug in the LineageOS tree, and the earlier BBR silent
+default. The `skmsg.c` bug is **latent again** — harmless while
+`BPF_STREAM_PARSER=n`, and recorded in `KNOWN_ISSUES.md` for anyone who enables it.
+
+📚 Docs reverted to their pre-B/C state and corrected in the same commit:
+`README.md`, `FEATURES.md`, `FEATURES_LEFT.md`, `SECURITY.md`, `PERFORMANCE.md`,
+`BUILD_GUIDE.md`, `KERNEL_CONFIG.md`, `KERNEL_DETAILS.md`, `KNOWN_ISSUES.md`,
+`CONTRIBUTING.md`, `FINAL_KERNEL_REPORT.md`, `changelog/DISABLED.md`,
+`changelog/BUILD-LEDGER.md`. KI-007…KI-011 are **open again**, with no fix scheduled.
+
+---
+
+## [Scope change] — 2026-11-27 · LTO/CFI/SCS experimental build dropped *(reverted)*
+
+> ⚠️ **Historical.** Reverted in full on 2026-11-27 — see the *Full revert*
+> entry above. Kept because the findings are still valid.
 
 ❌ **Removed `.github/workflows/experimental.yml`.** The project is back to
 **two builds only**:
@@ -89,7 +152,10 @@ matrix), `SECURITY.md`, `BUILD_GUIDE.md` (two-workflow table),
 
 ---
 
-## [Source fix] — 2026-11-27 · `skmsg.c` declaration order (C2 prerequisite)
+## [Source fix] — 2026-11-27 · `skmsg.c` declaration order (C2 prerequisite) *(reverted)*
+
+> ⚠️ **Historical.** Reverted in full on 2026-11-27 — see the *Full revert*
+> entry above. Kept because the findings are still valid.
 
 🐛 **A real defect in the LineageOS tree, exposed by Phase C2.** Stable
 #24,
@@ -138,7 +204,10 @@ scripts + manual invocation), `changelog/BUILD-LEDGER.md` (post-mortem 8).
 
 ---
 
-## [CI fix] — 2026-11-27 · cache key, action runtime, warning counter
+## [CI fix] — 2026-11-27 · cache key, action runtime, warning counter *(reverted)*
+
+> ⚠️ **Historical.** Reverted in full on 2026-11-27 — see the *Full revert*
+> entry above. Kept because the findings are still valid.
 
 🐛 **All three Phase B/C workflows failed at `Restore ccache` before compiling.**
 Stable #23,
@@ -171,7 +240,10 @@ the compile step), `BUILD_GUIDE.md`.
 
 ---
 
-## [Phases B + C1 + C2 + C3] — 2026-11-28
+## [Phases B + C1 + C2 + C3] — 2026-11-28 *(reverted)*
+
+> ⚠️ **Historical.** Reverted in full on 2026-11-27 — see the *Full revert*
+> entry above. Kept because the findings are still valid.
 
 **Kernel + CI change.** Stable and SUSFS gain C1/C2; C3 is isolated in a new
 manual-only experimental workflow. Source: this commit.
