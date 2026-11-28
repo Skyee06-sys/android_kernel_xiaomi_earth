@@ -81,6 +81,8 @@ The module exposes these toggles regardless of kernel support. **Leave them off.
 
 ---
 
+**Workaround without a rebuild:** the kernel image in those ZIPs is correct; only `anykernel.sh` is wrong. `python3 tools/repack_anykernel_zip.py <zip>` repairs the installer in place (compiles nothing, kernel image copied through byte-for-byte, CI-equivalent assertions). See INSTALLATION.md.
+
 ## 🟡 Open — build/tooling
 
 ### KI-007 · Toolchain versions are not pinned

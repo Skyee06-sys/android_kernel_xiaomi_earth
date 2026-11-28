@@ -18,6 +18,32 @@ first** — flashing on an unsupported ROM base is the most common failure.
 
 ---
 
+## 🔧 Option: repair the existing ZIP without building
+
+The kernel image inside `earth-stable-22` / `earth-susfs-5` is **fine**. Only
+`anykernel.sh` — a plain text file — is wrong. You can repair the ZIP you already
+downloaded instead of waiting for a rebuild. **This compiles nothing.**
+
+1. Download the release ZIP from
+   [Releases](https://github.com/Skyee06-sys/android_kernel_xiaomi_earth/releases).
+2. Run the repair tool (Python 3.6+, standard library only — works on Linux,
+   macOS, Windows and Termux):
+
+   ```bash
+   python3 tools/repack_anykernel_zip.py Earth-Lineage24-KSUNext.zip
+   ```
+
+3. Flash the generated `Earth-Lineage24-KSUNext-FIXED.zip` in recovery.
+
+The tool sets `BLOCK=boot;`, `IS_SLOT_DEVICE=auto;`, the real `kernel.string`,
+and replaces the Galaxy Nexus ramdisk patching with `dump_boot; write_boot;`.
+It then runs the same hard assertions CI uses, and refuses to write output if
+any of them fail. Every other byte — including the kernel image — is copied
+through unchanged (verified by SHA-256 per entry). The original ZIP is never
+modified.
+
+> This does **not** make the kernel boot-tested. KI-001 still applies.
+
 ## 📥 What to download
 
 | # | File | Where |
