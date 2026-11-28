@@ -3,6 +3,19 @@
 Phone-only procedure. No PC required. **Read [COMPATIBILITY.md](COMPATIBILITY.md)
 first** — flashing on an unsupported ROM base is the most common failure.
 
+> ## ⚠️ Published ZIPs `earth-stable-22` / `earth-susfs-5` are NOT flashable
+>
+> A packaging bug was found on 2026-11-27: AnyKernel3's **example** installer
+> settings were never overridden, so both ZIPs abort in recovery with
+> `Unable to determine /dev/block/platform/omap/... partition. Aborting...`.
+> The kernel image inside them is fine — the installer around it is not.
+>
+> **Fixed in the repository** (`BLOCK=boot`, `IS_SLOT_DEVICE=auto`, kernel-only
+> install). A **new build is required** to produce working ZIPs. Until then,
+> do not expect these two releases to install. See
+> [KI-013](KNOWN_ISSUES.md) and the changelog.
+
+
 ---
 
 ## 📥 What to download

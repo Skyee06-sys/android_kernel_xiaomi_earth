@@ -114,6 +114,45 @@ History is kept because failures are part of the record:
 
 ---
 
+### 9. The ZIPs were never flashable — AnyKernel3 example settings
+
+**Found by:** static audit of the published artifacts, not by a CI failure. Every
+build was green, because nothing checked the installer.
+
+**Symptom (in recovery, never previously reached):**
+```
+Unable to determine /dev/block/platform/omap/omap_hsmmc.0/by-name/boot partition. Aborting...
+```
+
+**Chain of causes:**
+
+| Layer | Defect |
+|---|---|
+| `anykernel.sh:32` | example `BLOCK` path for an OMAP device, never overridden |
+| `ak3-core.sh:941` | `case $BLOCK in /dev/*)` takes the absolute-path branch; MTK `by-name` search at `:972-979` is in the unreachable `*)` branch |
+| `anykernel.sh:33` | `IS_SLOT_DEVICE=0` on an A/B device (`earth_defconfig:220`) |
+| `anykernel.sh:43-56` | Galaxy Nexus ramdisk patching (`init.tuna.rc`, `fstab.tuna`) executed on every flash |
+| workflow package step | verified lowercase `^block=`/`^is_slot_device=`; AnyKernel3 `ad53675d` (2024-05-09) uppercased them, so the grep matched nothing and `\|\| true` hid it |
+
+**Present since build #1.** The OMAP default predates the 2024 rename; the rename
+only removed the diagnostic that might have exposed it.
+
+**Fix:** `BLOCK=boot;`, `IS_SLOT_DEVICE=auto;`, real `kernel.string`, install
+section reduced to `dump_boot; write_boot;`, and every one of them hard-asserted
+so a regression fails the build instead of shipping.
+
+**Tested, not assumed:** real seds against the real upstream file; branch
+re-selection confirmed; end-to-end package step on a real ZIP exits 0; the
+unfixed installer exits 1; the verifier's new `=n` branch fails on a silently
+re-enabled symbol. Testing also caught an over-broad `omap_hsmmc` assertion (it
+matched an example `insert_line`), now scoped to `^BLOCK=`.
+
+**Lesson.** A green build only proves what the build actually checks. Compilation,
+config and symbols were all verified — the *installer* was not, and that is the
+part the user touches first.
+
+---
+
 ## 🔍 Failure post-mortems
 
 ### 1. `path_umount` undefined — no kernel image at all

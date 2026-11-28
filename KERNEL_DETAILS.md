@@ -40,7 +40,7 @@ Downloads are **public release assets — no GitHub sign-in**. Each release ship
 | Compiler | **clang + ld.lld** | `CC=clang LD=ld.lld AR=llvm-ar NM=llvm-nm …` |
 | Binutils | aarch64 / arm GCC **4.9** prebuilts | `toolchain/gcc64`, `toolchain/gcc32` |
 | Kernel image | `Image.gz-dtb` (DTB appended) | `CONFIG_BUILD_ARM64_APPENDED_DTB_IMAGE=y`, names `mediatek/mt6768` |
-| Packaging | AnyKernel3, locked to `earth` / `aether` | `anykernel.sh` device names |
+| Packaging | AnyKernel3, locked to `earth` / `aether`, **`BLOCK=boot`, `IS_SLOT_DEVICE=auto`**, kernel-only install | `anykernel.sh`, hard-asserted in CI (KI-013) |
 | Preemption / timer | `PREEMPT=y`, `HZ=250` | resolved config |
 
 ⚠️ Toolchain versions are **not yet pinned** — tracked as

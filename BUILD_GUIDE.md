@@ -148,6 +148,29 @@ sign-in and expire after 90 days, which is why releases are used for distributio
 
 ---
 
+## 📦 Installer (AnyKernel3) settings — now asserted
+
+AnyKernel3 ships **Galaxy Nexus example values**. Every one of these must be
+overridden or the ZIP aborts on flash. The package step now hard-asserts them.
+
+| Setting | Upstream example | What we set | Why |
+|---|---|---|---|
+| `BLOCK` | `/dev/block/platform/omap/omap_hsmmc.0/by-name/boot` | **`boot;`** | An absolute path takes `ak3-core.sh`'s `/dev/*` branch and aborts on MT6768. A token reaches the `by-name` search. |
+| `IS_SLOT_DEVICE` | `0` | **`auto;`** | earth is A/B (`CONFIG_MTK_AB_OTA_UPDATER=y`); `auto` also works on non-A/B. |
+| `kernel.string` | `ExampleKernel by osm0sis…` | real kernel name | shown in recovery |
+| `device.name1/2` | `maguro` / `toro` | `earth` / `aether` | device lock |
+| install section | `init.rc` / `init.tuna.rc` / `fstab.tuna` patching | **`dump_boot; write_boot;`** | kernel-only; `ak3-core.sh:330` auto-detects `Image.gz-dtb` |
+
+> ⚠️ These are **UPPERCASE** shell variables since AnyKernel3 `ad53675d`
+> (2024-05-09). Grepping lowercase `block=` / `is_slot_device=` silently matches
+> nothing — that is exactly how the broken installer went unnoticed. See
+> [KI-013](KNOWN_ISSUES.md).
+
+`supported.versions` is intentionally left empty: it reads `/system/build.prop`,
+and an unreachable file would abort a *valid* install. Device lock is enough.
+
+---
+
 ## 🚧 Current CI limitations (open, no fix scheduled)
 
 > Phase B addressed these briefly and was then **reverted** on 2026-11-27, so

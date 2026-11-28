@@ -17,7 +17,7 @@ Real, currently-open limitations. Fixed problems live in
 | **Affects** | Every build, every ROM |
 | **Detail** | CI proves compilation, ARM64 image, requested configs in the final `.config`, and required symbols in `System.map`. It cannot prove the kernel boots, nor any performance, battery or thermal behaviour. |
 | **Mitigation** | Back up **Boot + DTBO** before flashing. Flash **stable** first. Run `tools/verify_device.sh` and check WiFi, camera, charging, fingerprint, calls. |
-| **Why not closed** | Requires physical device testing, which has not been done. |
+| **Why not closed** | Requires physical device testing, which has not been done. Note that until KI-013 was fixed the ZIPs could not even be installed, so flashing had never been attempted. |
 
 ### KI-002 · NFS / NFSD cannot be enabled
 
@@ -62,6 +62,22 @@ The module exposes these toggles regardless of kernel support. **Leave them off.
 | **Status** | **Unsupported** |
 | **Detail** | This is LineageOS's kernel. MIUI HALs expect Xiaomi-specific kernel interfaces this tree does not provide. Likely symptoms: camera, charging or thermal misbehaviour. |
 | **See** | [COMPATIBILITY.md](COMPATIBILITY.md) |
+
+---
+
+### KI-013 · Published ZIPs abort on flash — AnyKernel3 example settings
+
+| | |
+|---|---|
+| **Status** | 🟢 **Fixed in the repository** — needs a rebuild to reach a release |
+| **Severity** | **Critical.** `earth-stable-22` and `earth-susfs-5` cannot be installed. |
+| **Symptom** | Recovery aborts: `Unable to determine /dev/block/platform/omap/omap_hsmmc.0/by-name/boot partition. Aborting...` |
+| **Root cause 1** | `anykernel.sh:32` ships the Galaxy Nexus example `BLOCK=/dev/block/platform/omap/...`. `ak3-core.sh:941` matches `case $BLOCK in /dev/*)`, takes the absolute-path branch, finds nothing on MT6768, and aborts at `:991`. The MTK `by-name` search (`:972-979`) lives in the `*)` branch and is never reached. |
+| **Root cause 2** | `anykernel.sh:33` `IS_SLOT_DEVICE=0`, but earth is A/B (`earth_defconfig:220 CONFIG_MTK_AB_OTA_UPDATER=y`). `ak3-core.sh:882` `case $IS_SLOT_DEVICE in 1|auto)` never runs, so no `_a`/`_b` suffix. |
+| **Root cause 3** | The example install section was still active: `backup_file init.rc`, `replace_string init.rc …`, `insert_line init.tuna.rc …`, `patch_fstab fstab.tuna …`. Those files do not exist on earth; each errored, and the `init.rc` edit was unwanted. |
+| **Why it hid** | The package check grepped lowercase `^block=` / `^is_slot_device=`. AnyKernel3 `ad53675d` (2024-05-09, *"renamed user set variables"*) made them UPPERCASE, so the pattern matched nothing and `\|\| true` swallowed it. |
+| **Fix** | `BLOCK=boot;`, `IS_SLOT_DEVICE=auto;`, real `kernel.string`, and the install section reduced to `dump_boot; write_boot;` (ak3-core.sh:330 auto-detects `Image.gz-dtb`). All now **hard-asserted** — a wrong value fails the build. |
+| **Not affected** | The compiled kernel image, and the third-party SUSFS module R28. |
 
 ---
 
