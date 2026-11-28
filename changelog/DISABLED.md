@@ -109,7 +109,7 @@ Re-adding these would be noise. They were verified present and left alone:
 
 The SUSFS build is a **separate workflow**, **separate ZIP**, **separate tag**,
 marked **pre-release**, and **manual-trigger only**. It can never leak into the
-stable kernel. Invasive work (MGLRU, LTO_CLANG, MM backports) would follow the
+stable kernel. Invasive work (MGLRU, MM backports) would follow the
 same rule: test independently, revert on failure, never merge until proven.
 
 ⬅️ [Back to changelog](../CHANGELOG.md)

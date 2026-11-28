@@ -108,17 +108,22 @@ added to prevent recurrence. Reference the build/run number when relevant.
 
 ## 🧪 Experimental work
 
-- Isolated workflow, `workflow_dispatch` only, published as a **pre-release**.
+- The project has **two builds only**: stable (`blank.yml`) and SUSFS
+  (`susfs.yml`, manual-only pre-release). The SUSFS build *is* the experimental
+  lane; it is where risky work is tested first.
 - Test independently; **revert on failure**.
 - Never merge into the stable build until it passes boot and runtime testing.
-- Current experimental candidates: `LTO_CLANG` + `CFI_CLANG`,
-  `SHADOW_CALL_STACK`, `BLK_WBT`, `F2FS_FS_COMPRESSION`, `FUNCTION_TRACER`,
-  `TRANSPARENT_HUGEPAGE` (only with `MADVISE`), `CPU_THERMAL`, `PM_AUTOSLEEP`.
+- **LTO / CFI / SHADOW_CALL_STACK are declined**, not experimental — the separate
+  workflow that carried them was removed on 2026-11-27. Do not reintroduce them
+  without an explicit decision.
+- Other held-back candidates, none scheduled: `BLK_WBT`, `F2FS_FS_COMPRESSION`,
+  `FUNCTION_TRACER`, `TRANSPARENT_HUGEPAGE` (only with `MADVISE`), `CPU_THERMAL`,
+  `PM_AUTOSLEEP`.
 
 > ℹ️ This session tracks a single fixed branch, so experimental isolation is
-> implemented as a **separate workflow and pre-release**, not a separate git
-> branch. The isolation guarantee is identical: experimental code cannot enter a
-> stable build.
+> implemented as a **separate manual-only workflow publishing a pre-release**
+> (`susfs.yml`), not a separate git branch. Experimental code cannot enter a
+> stable build by accident.
 
 ---
 

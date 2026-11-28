@@ -88,10 +88,15 @@ before implementation.
 LTO / CFI / SCS were **never built and never tested**. The separate experimental
 workflow was removed. They are *available-but-disabled / declined*, not planned.
 
-| Option | Evidence it is available | Main risk |
+They are selectable with clang+lld, but were **never built and never tested**
+here, so nothing is claimed about whether they would work.
+
+| Option | Evidence it is available | Why it was risky |
 |---|---|---|
-| `LTO_CLANG` + `CFI_CLANG` | `arch/arm64/Kconfig:61` selects `ARCH_SUPPORTS_LTO_CLANG`; `arch/Kconfig:530,560`. Needs clang+lld (CI has both) | MTK vendor drivers frequently break under LTO. Start with `CFI_PERMISSIVE=y` |
-| `SHADOW_CALL_STACK` | `arch/arm64/Kconfig:63`; `arch/arm64/include/asm/scs.h` present | Needs clang SCS support; per-thread memory cost |
+| `LTO_CLANG` + `CFI_CLANG` | `arch/arm64/Kconfig:61` selects `ARCH_SUPPORTS_LTO_CLANG`; `arch/Kconfig:530,560` | MTK vendor drivers frequently break under LTO |
+| `SHADOW_CALL_STACK` | `arch/arm64/Kconfig:63`; `arch/arm64/include/asm/scs.h` present | Per-thread memory cost |
+
+## 🔬 Other held-back candidates (not scheduled)
 | `BLK_WBT` | `block/blk-wbt.c`; auto-selects `BLK_WBT_MQ=y` | Changes I/O behaviour |
 | `FUNCTION_TRACER` | pulls `FUNCTION_GRAPH_TRACER`, `FTRACE_MCOUNT_RECORD` | `-pg` on every function → size + overhead |
 | `TRANSPARENT_HUGEPAGE` | defaults to `THP_ALWAYS=y` when enabled | Must force `MADVISE`; latency risk on Android |
