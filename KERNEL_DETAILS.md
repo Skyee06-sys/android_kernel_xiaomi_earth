@@ -15,8 +15,12 @@ below because they remain useful.
 
 | Build | Tag | CI run | ZIP size | Result |
 |---|---|---|---|---|
-| **Stable** | [`earth-stable-22`](https://github.com/Skyee06-sys/android_kernel_xiaomi_earth/releases/tag/earth-stable-22) | [#22 · 46137709296](https://github.com/Skyee06-sys/android_kernel_xiaomi_earth/actions/runs/46137709296) | 17,295,388 B | ✅ success, 0 annotations |
-| **SUSFS experimental** | [`earth-susfs-5`](https://github.com/Skyee06-sys/android_kernel_xiaomi_earth/releases/tag/earth-susfs-5) | [#5 · 46137717612](https://github.com/Skyee06-sys/android_kernel_xiaomi_earth/actions/runs/46137717612) | 17,305,967 B | ✅ success, 0 annotations |
+| **Stable** | [`earth-stable-29`](https://github.com/Skyee06-sys/android_kernel_xiaomi_earth/releases/tag/earth-stable-29) | [#29 · 46193514983](https://github.com/Skyee06-sys/android_kernel_xiaomi_earth/actions/runs/46193514983) | 17,295,426 B | ✅ success, 0 annotations |
+| **SUSFS experimental** | [`earth-susfs-10`](https://github.com/Skyee06-sys/android_kernel_xiaomi_earth/releases/tag/earth-susfs-10) | [#10 · 46193517165](https://github.com/Skyee06-sys/android_kernel_xiaomi_earth/actions/runs/46193517165) | 17,305,887 B | ✅ success, 0 annotations |
+
+> `earth-stable-22` / `earth-susfs-5` are superseded: identical kernel config,
+> broken installer (KI-013). Their `build-config.txt` sizes match the new builds
+> exactly (151,427 B / 152,043 B), confirming the configuration did not change.
 
 Downloads are **public release assets — no GitHub sign-in**. Each release ships
 `REVISIONS.txt` and `build-config.txt`.

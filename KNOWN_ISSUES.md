@@ -70,7 +70,7 @@ The module exposes these toggles regardless of kernel support. **Leave them off.
 | | |
 |---|---|
 | **Status** | 🟢 **Fixed in the repository** — needs a rebuild to reach a release |
-| **Severity** | **Critical.** `earth-stable-22` and `earth-susfs-5` cannot be installed. |
+| **Severity** | **Critical, now RESOLVED.** `earth-stable-22` / `earth-susfs-5` cannot be installed. **Fixed and rebuilt as `earth-stable-29` / `earth-susfs-10` (2026-11-27).** |
 | **Symptom** | Recovery aborts: `Unable to determine /dev/block/platform/omap/omap_hsmmc.0/by-name/boot partition. Aborting...` |
 | **Root cause 1** | `anykernel.sh:32` ships the Galaxy Nexus example `BLOCK=/dev/block/platform/omap/...`. `ak3-core.sh:941` matches `case $BLOCK in /dev/*)`, takes the absolute-path branch, finds nothing on MT6768, and aborts at `:991`. The MTK `by-name` search (`:972-979`) lives in the `*)` branch and is never reached. |
 | **Root cause 2** | `anykernel.sh:33` `IS_SLOT_DEVICE=0`, but earth is A/B (`earth_defconfig:220 CONFIG_MTK_AB_OTA_UPDATER=y`). `ak3-core.sh:882` `case $IS_SLOT_DEVICE in 1|auto)` never runs, so no `_a`/`_b` suffix. |
@@ -82,6 +82,10 @@ The module exposes these toggles regardless of kernel support. **Leave them off.
 ---
 
 **Workaround without a rebuild:** the kernel image in those ZIPs is correct; only `anykernel.sh` is wrong. `python3 tools/repack_anykernel_zip.py <zip>` repairs the installer in place (compiles nothing, kernel image copied through byte-for-byte, CI-equivalent assertions). See INSTALLATION.md.
+
+**RESOLVED 2026-11-27 — rebuilt.** `earth-stable-29` (run [46193514983](https://github.com/Skyee06-sys/android_kernel_xiaomi_earth/actions/runs/46193514983)) and `earth-susfs-10` (run [46193517165](https://github.com/Skyee06-sys/android_kernel_xiaomi_earth/actions/runs/46193517165)) both completed with **0 annotations**, including the package step whose installer assertions are hard failures. `build-config.txt` sizes are identical to the superseded builds (151,427 B / 152,043 B), so the kernel configuration is unchanged — only the installer was fixed.
+
+**KI-001 still applies: neither new build has been booted on hardware.**
 
 ## 🟡 Open — build/tooling
 

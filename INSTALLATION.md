@@ -3,26 +3,26 @@
 Phone-only procedure. No PC required. **Read [COMPATIBILITY.md](COMPATIBILITY.md)
 first** — flashing on an unsupported ROM base is the most common failure.
 
-> ## ⚠️ Published ZIPs `earth-stable-22` / `earth-susfs-5` are NOT flashable
+> ## ✅ Use `earth-stable-29` / `earth-susfs-10` — the installer is fixed
 >
-> A packaging bug was found on 2026-11-27: AnyKernel3's **example** installer
-> settings were never overridden, so both ZIPs abort in recovery with
-> `Unable to determine /dev/block/platform/omap/... partition. Aborting...`.
-> The kernel image inside them is fine — the installer around it is not.
+> The older `earth-stable-22` / `earth-susfs-5` ZIPs **cannot be flashed**: a
+> packaging bug left AnyKernel3's *example* installer settings in place, so they
+> abort with `Unable to determine /dev/block/platform/omap/... partition`.
+> That abort happens before anything is written, so it is harmless — but useless.
 >
-> **Fixed in the repository** (`BLOCK=boot`, `IS_SLOT_DEVICE=auto`, kernel-only
-> install). A **new build is required** to produce working ZIPs. Until then,
-> do not expect these two releases to install. See
-> [KI-013](KNOWN_ISSUES.md) and the changelog.
-
+> **`earth-stable-29` and `earth-susfs-10` (built 2026-11-27) fix this.** Same
+> kernel configuration, correct installer, all settings hard-asserted in CI.
+> Download those instead. See [KI-013](KNOWN_ISSUES.md).
 
 ---
 
-## 🔧 Option: repair the existing ZIP without building
+## 🔧 Only if you already downloaded an old ZIP
 
-The kernel image inside `earth-stable-22` / `earth-susfs-5` is **fine**. Only
-`anykernel.sh` — a plain text file — is wrong. You can repair the ZIP you already
-downloaded instead of waiting for a rebuild. **This compiles nothing.**
+**You do not need this for `earth-stable-29` / `earth-susfs-10` — just flash those.**
+
+If you already have an `earth-stable-22` / `earth-susfs-5` ZIP and would rather not
+re-download, its kernel image is **fine**; only `anykernel.sh` — a plain text file
+— is wrong. This repairs it. **It compiles nothing.**
 
 1. Download the release ZIP from
    [Releases](https://github.com/Skyee06-sys/android_kernel_xiaomi_earth/releases).
@@ -48,9 +48,9 @@ modified.
 
 | # | File | Where |
 |---|---|---|
-| 1 | **Stable kernel** `Earth-Lineage24-KSUNext.zip` | [earth-stable-22](https://github.com/Skyee06-sys/android_kernel_xiaomi_earth/releases/tag/earth-stable-22) |
+| 1 | **Stable kernel** `Earth-Lineage24-KSUNext.zip` | [earth-stable-29](https://github.com/Skyee06-sys/android_kernel_xiaomi_earth/releases/tag/earth-stable-29) |
 | 2 | **KernelSU-Next manager** v3.4.2 | [APK](https://github.com/KernelSU-Next/KernelSU-Next/releases/download/v3.4.2/KernelSU_Next_v3.4.2_33355-release.apk) |
-| 3 | *(SUSFS only)* experimental ZIP | [earth-susfs-5](https://github.com/Skyee06-sys/android_kernel_xiaomi_earth/releases/tag/earth-susfs-5) |
+| 3 | *(SUSFS only)* experimental ZIP | [earth-susfs-10](https://github.com/Skyee06-sys/android_kernel_xiaomi_earth/releases/tag/earth-susfs-10) |
 | 4 | *(SUSFS only)* userspace module | [ksu_module_susfs_1.5.2+.zip](https://github.com/sidex15/susfs4ksu-module/releases/download/v1.5.2%2B_R28/ksu_module_susfs_1.5.2%2B.zip) |
 
 **Start with stable.** Only move to the SUSFS build after stable has proven itself.

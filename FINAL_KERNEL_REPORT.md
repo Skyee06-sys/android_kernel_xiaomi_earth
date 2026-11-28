@@ -21,11 +21,11 @@ Both contain the same Tier A improvements. The only difference is SUSFS.
 **Start with STABLE.** Move to EXPERIMENTAL only after the stable one boots and behaves.
 
 **Direct downloads (public, no sign-in):**
-- STABLE: <https://github.com/Skyee06-sys/android_kernel_xiaomi_earth/releases/download/earth-stable-22/Earth-Lineage24-KSUNext.zip>
-- SUSFS EXPERIMENTAL: <https://github.com/Skyee06-sys/android_kernel_xiaomi_earth/releases/download/earth-susfs-5/Earth-Lineage24-KSUNext-SUSFS-EXPERIMENTAL.zip>
+- STABLE: <https://github.com/Skyee06-sys/android_kernel_xiaomi_earth/releases/download/earth-stable-29/Earth-Lineage24-KSUNext.zip>
+- SUSFS EXPERIMENTAL: <https://github.com/Skyee06-sys/android_kernel_xiaomi_earth/releases/download/earth-susfs-10/Earth-Lineage24-KSUNext-SUSFS-EXPERIMENTAL.zip>
 
-Release pages: [earth-stable-22](https://github.com/Skyee06-sys/android_kernel_xiaomi_earth/releases/tag/earth-stable-22) ·
-[earth-susfs-5](https://github.com/Skyee06-sys/android_kernel_xiaomi_earth/releases/tag/earth-susfs-5)
+Release pages: [earth-stable-29](https://github.com/Skyee06-sys/android_kernel_xiaomi_earth/releases/tag/earth-stable-29) ·
+[earth-susfs-10](https://github.com/Skyee06-sys/android_kernel_xiaomi_earth/releases/tag/earth-susfs-10)
 
 Each release also carries `REVISIONS.txt` (exact source SHAs, and for SUSFS the
 `susfs_version`) and `build-config.txt` (the full `.config` actually built).
@@ -304,8 +304,8 @@ The kernel authenticates the manager by signing certificate (size `0x3e6`, SHA-2
 
 ## 10. Recommended path
 
-1. Flash **STABLE** (`Earth-Lineage24-KSUNext.zip` from release `earth-stable-22`). Use it for a few days.
-2. If it is stable and you want root hiding, flash **EXPERIMENTAL** (`earth-susfs-5`), install the
+1. Flash **STABLE** (`Earth-Lineage24-KSUNext.zip` from release `earth-stable-29`). Use it for a few days.
+2. If it is stable and you want root hiding, flash **EXPERIMENTAL** (`earth-susfs-10`), install the
    `sidex15/susfs4ksu-module` userspace module, reboot, then check `dmesg | grep -i susfs`.
    See `SUSFS_USAGE_GUIDE.md` — the kernel alone hides nothing without that module.
 3. Report any misbehaviour; each change is isolated and reversible.
