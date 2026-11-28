@@ -418,6 +418,7 @@ jobs:
           import re, sys
           want = []
           want_str = {}
+          want_off = []
           src = open('/tmp/requested-config.txt').read()
           for line in src.splitlines():
               line = line.strip()
@@ -429,6 +430,13 @@ jobs:
               # as DEFAULT_TCP_CONG is derived from a Kconfig choice, so assigning
               # it in defconfig is silently discarded. Checking only '=y' hid that
               # bug (BBR was requested but CUBIC was actually the default).
+              # BUGFIX: '=n' requests were never verified, so Kconfig could
+              # silently re-enable them via 'default y' or a 'select' and CI
+              # would still pass. Assert them explicitly.
+              mn = re.match(r'^CONFIG_([A-Z0-9_]+)=n$', line)
+              if mn:
+                  want_off.append(mn.group(1))
+                  continue
               ms = re.match(r'^CONFIG_([A-Z0-9_]+)=(".*"|[0-9]+|0x[0-9a-fA-F]+)$', line)
               if ms:
                   want_str[ms.group(1)] = ms.group(2)
@@ -452,7 +460,15 @@ jobs:
               for s, (w, g) in bad_str.items():
                   print(f"::error title=Config value not applied::CONFIG_{s} wanted {w} got {g}")
               sys.exit(1)
-          print("All requested non-SUSFS symbols are =y and string options match in the final .config")
+          bad_off = {s: have.get(s, 'n') for s in want_off
+                     if not s.startswith('KSU_SUSFS') and have.get(s, 'n') != 'n'}
+          if want_off:
+              print(f"checked {len(want_off)} requested disabled (=n) options")
+          if bad_off:
+              for s, g in bad_off.items():
+                  print(f"::error title=Config not disabled::CONFIG_{s} wanted n got {g}")
+              sys.exit(1)
+          print("All requested non-SUSFS symbols are =y, all =n requests are off, and string options match in the final .config")
           PYEOF
 
           echo "== symbol verification (proves code is really linked in) =="
@@ -464,7 +480,8 @@ jobs:
             fi
           done
           echo "== new feature symbols =="
-          for sym in cake_enqueue fq_codel_enqueue nfs_init_sbi nft_chain_lookup devfreq_governor_list thermal_gov_power_allocator; do
+          # nfs_init_sbi removed: NFS/NFSD are deliberately disabled on this tree (KI-002).
+          for sym in cake_enqueue fq_codel_enqueue nft_chain_lookup devfreq_governor_list thermal_gov_power_allocator; do
             grep -qw "$sym" out/System.map && echo "  OK   $sym" || echo "  note $sym not a standalone symbol (may be static/inlined)"
           done
 
@@ -489,6 +506,47 @@ jobs:
           sed -i 's/^device.name3=.*/device.name3=/' AnyKernel3/anykernel.sh
           sed -i 's/^device.name4=.*/device.name4=/' AnyKernel3/anykernel.sh
           sed -i 's/^device.name5=.*/device.name5=/' AnyKernel3/anykernel.sh
+          # BUGFIX: AnyKernel3 ships the Galaxy Nexus EXAMPLE block path
+          #   BLOCK=/dev/block/platform/omap/omap_hsmmc.0/by-name/boot;
+          # ak3-core.sh matches it with `case $BLOCK in /dev/*)`, takes the
+          # absolute-path branch, finds nothing on MT6768 and aborts with
+          # "Unable to determine ... partition". The MTK by-name search lives in
+          # the `*)` branch and is only reached for a non-path token.
+          # 'boot' selects the boot partition name list and honours the slot suffix.
+          sed -i 's|^BLOCK=.*|BLOCK=boot;|' AnyKernel3/anykernel.sh
+          # BUGFIX: earth is A/B (earth_defconfig: CONFIG_MTK_AB_OTA_UPDATER=y) but
+          # AnyKernel3 defaults to IS_SLOT_DEVICE=0, so `case $IS_SLOT_DEVICE in
+          # 1|auto)` never runs and no _a/_b suffix is detected. 'auto' is safe on
+          # both A/B and non-A/B.
+          sed -i 's/^IS_SLOT_DEVICE=.*/IS_SLOT_DEVICE=auto;/' AnyKernel3/anykernel.sh
+          # BUGFIX: recovery used to display "ExampleKernel by osm0sis".
+          sed -i 's@^kernel.string=.*@kernel.string=earth Kernel 4.19.325 SUSFS v1.5.5 EXPERIMENTAL (LineageOS 24.0)@' AnyKernel3/anykernel.sh
+          # BUGFIX 8: AnyKernel3's example install section is still active and
+          # runs on EVERY flash. It patches Galaxy Nexus files that do not exist
+          # on earth (init.tuna.rc, fstab.tuna) and edits init.rc for a 4.x-era
+          # cgroup line:
+          #   backup_file init.rc; replace_string init.rc "cpuctl cpu,timer_slack" ...
+          #   backup_file init.tuna.rc; insert_line init.tuna.rc ... omap_hsmmc ...
+          #   append_file init.tuna.rc ...; patch_fstab fstab.tuna /system|/cache|/data ...
+          # Each one errors on a missing file, and the init.rc edit is unwanted.
+          # earth needs a kernel-only install: ak3-core.sh:330 auto-detects
+          # Image.gz-dtb, so dump_boot + write_boot is sufficient and correct.
+          python3 - <<'AKPY'
+          import pathlib
+          p = pathlib.Path('AnyKernel3/anykernel.sh')
+          s = p.read_text()
+          a = s.index('# boot install')
+          b = s.index('## end boot install') + len('## end boot install')
+          p.write_text(s[:a] + (
+              '# boot install\n'
+              '# Kernel-only install for earth (MT6768, 4.19, no init_boot partition).\n'
+              '# ak3-core.sh picks up Image.gz-dtb by name; no ramdisk patching.\n'
+              'dump_boot;\n'
+              'write_boot;\n'
+              '## end boot install'
+          ) + s[b:])
+          print('anykernel.sh: example ramdisk-patching section removed')
+          AKPY
           cp kernel/out/arch/arm64/boot/Image.gz-dtb AnyKernel3/
           if [ -f kernel/out/arch/arm64/boot/dtbo.img ]; then
             cp kernel/out/arch/arm64/boot/dtbo.img AnyKernel3/
@@ -499,7 +557,34 @@ jobs:
           echo "== package contents =="
           unzip -l Earth-Lineage24-KSUNext-SUSFS-EXPERIMENTAL.zip
           unzip -l Earth-Lineage24-KSUNext-SUSFS-EXPERIMENTAL.zip | grep -q "Image.gz-dtb" || { echo "::error title=Package::kernel image missing from zip"; exit 1; }
-          unzip -p Earth-Lineage24-KSUNext-SUSFS-EXPERIMENTAL.zip anykernel.sh | grep -E "^device.name1=|^block=|^is_slot_device=" || true
+          # BUGFIX: this used to grep lowercase ^block= / ^is_slot_device=.
+          # AnyKernel3 ad53675d (2024-05-09, "renamed user set variables") made them
+          # UPPERCASE, so the old pattern matched nothing and `|| true` hid it --
+          # which is why the broken installer settings were never caught.
+          # These are now hard assertions that FAIL the build.
+          echo "== installer configuration =="
+          unzip -p Earth-Lineage24-KSUNext-SUSFS-EXPERIMENTAL.zip anykernel.sh | grep -E "^device.name1=|^device.name2=|^BLOCK=|^IS_SLOT_DEVICE=|^kernel.string="
+          for pat in '^BLOCK=boot;' '^IS_SLOT_DEVICE=auto;' '^device.name1=earth' '^device.name2=aether'; do
+            unzip -p Earth-Lineage24-KSUNext-SUSFS-EXPERIMENTAL.zip anykernel.sh | grep -q "$pat" || {
+              echo "::error title=Package::installer setting missing or wrong: $pat"; exit 1; }
+          done
+          if unzip -p Earth-Lineage24-KSUNext-SUSFS-EXPERIMENTAL.zip anykernel.sh | grep -q '^BLOCK=.*omap_hsmmc'; then
+            echo "::error title=Package::AnyKernel3 example OMAP block path still present - ZIP would abort on flash"
+            exit 1
+          fi
+          if unzip -p Earth-Lineage24-KSUNext-SUSFS-EXPERIMENTAL.zip anykernel.sh | grep -q '^kernel.string=ExampleKernel'; then
+            echo "::error title=Package::kernel.string was not overridden"
+            exit 1
+          fi
+          if unzip -p Earth-Lineage24-KSUNext-SUSFS-EXPERIMENTAL.zip anykernel.sh | grep -qE '^(backup_file|insert_line|append_file|patch_fstab|replace_string) '; then
+            echo "::error title=Package::AnyKernel3 example ramdisk patching still present"
+            exit 1
+          fi
+          for fn in dump_boot write_boot; do
+            unzip -p Earth-Lineage24-KSUNext-SUSFS-EXPERIMENTAL.zip anykernel.sh | grep -q "^$fn;" || {
+              echo "::error title=Package::$fn missing from install section"; exit 1; }
+          done
+          echo "Installer verified: BLOCK=boot, IS_SLOT_DEVICE=auto, earth/aether lock, kernel-only install."
 
       - name: Upload Artifact
         uses: actions/upload-artifact@v7

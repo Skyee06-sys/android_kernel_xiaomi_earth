@@ -49,6 +49,61 @@ was made and **what it should improve**. Newest first.
 
 ---
 
+## [Bugfix] — 2026-11-27 · the published ZIPs could not be flashed
+
+🐛 **Critical packaging defect found by static audit.** `earth-stable-22` and
+`earth-susfs-5` both abort in recovery. The kernel image is fine; the AnyKernel3
+installer wrapped around it was never configured for this device.
+
+| # | Bug | Before | After |
+|---|---|---|---|
+| 1 | Block partition | `BLOCK=/dev/block/platform/omap/omap_hsmmc.0/by-name/boot;` (Galaxy Nexus example) | **`BLOCK=boot;`** |
+| 2 | A/B slot handling | `IS_SLOT_DEVICE=0;` on an A/B device | **`IS_SLOT_DEVICE=auto;`** |
+| 3 | Package verification | lowercase `^block=`/`^is_slot_device=` grep, `\|\| true` | uppercase patterns, **hard assertions that fail the build** |
+| 4 | Config verifier | `=n` requests never checked | **`=n` asserted** (1 stable / 4 SUSFS) |
+| 5 | Recovery label | `ExampleKernel by osm0sis @ xda-developers` | real kernel name per build |
+| 7 | Symbol probe | probed `nfs_init_sbi` with NFS disabled | removed |
+| 8 | Install section | Galaxy Nexus ramdisk patching ran on every flash | **`dump_boot; write_boot;`** only |
+
+**Why Bug 1 is fatal:** `ak3-core.sh:941` is `case $BLOCK in /dev/*)`. An absolute
+path takes that branch, which only tests `$BLOCK$SLOT` and `$BLOCK` — neither
+exists on MT6768 — then aborts at `:991`. The MediaTek `by-name` search at
+`:972-979` is in the `*)` branch, reachable only for a token like `boot` or `auto`.
+
+**Why Bug 2 matters:** `earth_defconfig:220` sets `CONFIG_MTK_AB_OTA_UPDATER=y`.
+With `IS_SLOT_DEVICE=0`, `ak3-core.sh:882` (`case … in 1|auto)`) never runs, so no
+`_a`/`_b` suffix is ever applied.
+
+**Why nobody caught it:** AnyKernel3 commit `ad53675d` (2024-05-09, *"renamed user
+set variables"*) uppercased `block=`/`is_slot_device=`. The workflow's lowercase
+grep then matched nothing, and `|| true` hid it. The OMAP default predates that
+rename, so **this has been broken since build #1**.
+
+📊 **Functionally tested, not just syntax-checked:**
+* The real `sed` commands applied to the real upstream `anykernel.sh` → `BLOCK=boot;`, `IS_SLOT_DEVICE=auto;`, correct label, earth/aether lock.
+* Branch selection re-evaluated: `BLOCK=boot` → **auto-detect branch**; `IS_SLOT_DEVICE=auto` → **slot detection runs**.
+* End-to-end package step against a real ZIP → **exit 0**, all assertions pass.
+* Negative test with the unfixed installer → **exit 1**, caught at `^BLOCK=boot;`.
+* Verifier `=n` branch: correct config → 0; silently re-enabled option → **1** with a `::error`; absent symbol → 0 (absent means off).
+* One over-broad assertion was caught by testing and narrowed: `omap_hsmmc` also appears in an example `insert_line`, so the check is now scoped to `^BLOCK=`.
+
+❌ **Bug 6 deliberately NOT changed.** `supported.versions` is implemented
+(`update-binary:323-327`) and LineageOS 24.0 is `android-17.0.0_r1`, so `17` would
+be the right value. But it reads `/system/build.prop`, and if that is not
+reachable in recovery the comparison aborts a **valid** install. Device
+compatibility outranks a version guard, so it stays unset. `do.devicecheck` still
+locks the ZIP to `earth`/`aether`.
+
+⚠️ **A rebuild is required.** The fix is in the repository; the two published
+releases still contain the broken installer. `INSTALLATION.md` now carries a
+prominent warning. Nothing was built.
+
+📚 Docs in the same commit: `INSTALLATION.md` (warning), `KNOWN_ISSUES.md`
+(**KI-013**, KI-001 cross-reference), `BUILD_GUIDE.md`, `KERNEL_DETAILS.md`,
+`changelog/BUILD-LEDGER.md`.
+
+---
+
 ## [Full revert] — 2026-11-27 · back to the stable-22 / susfs-5 configuration
 
 ❌ **Phases B, C1, C2 and C3 were reverted in full** by project decision. The
