@@ -78,34 +78,38 @@ without explicit userspace setup — feature-list padding, not benefit.
 | `NF_CONNTRACK_TIMEOUT` | adds `NF_CT_NETLINK_TIMEOUT=n` | Useful for mobile-data flow churn? |
 | `F2FS_FS_COMPRESSION` | auto-selects LZ4 + LZO + ZSTD | Needs userspace/mount support; does **not** compress existing data |
 
-Each will be presented with evidence, before/after values and a regression review
-before implementation.
+None of these is scheduled. Any future proposal would need evidence,
+before/after values and a regression review first.
 
 ---
 
 ## ⛔ Phase C3 — cancelled, workflow deleted
 
-LTO / CFI / SCS were **never built and never tested**. The separate experimental
-workflow was removed. They are *available-but-disabled / declined*, not planned.
-
-They are selectable with clang+lld, but were **never built and never tested**
-here, so nothing is claimed about whether they would work.
+The separate experimental workflow was deleted. LTO / CFI / SCS are selectable
+with clang+lld, but were **never built and never tested** here, so nothing is
+claimed about whether they would work. Status: *available-but-disabled /
+declined*, not planned.
 
 | Option | Evidence it is available | Why it was risky |
 |---|---|---|
 | `LTO_CLANG` + `CFI_CLANG` | `arch/arm64/Kconfig:61` selects `ARCH_SUPPORTS_LTO_CLANG`; `arch/Kconfig:530,560` | MTK vendor drivers frequently break under LTO |
 | `SHADOW_CALL_STACK` | `arch/arm64/Kconfig:63`; `arch/arm64/include/asm/scs.h` present | Per-thread memory cost |
 
-## 🔬 Other held-back candidates (not scheduled)
+---
+
+## 🔬 Other held-back candidates — not scheduled
+
+| Option | Evidence it is available | Main risk |
+|---|---|---|
 | `BLK_WBT` | `block/blk-wbt.c`; auto-selects `BLK_WBT_MQ=y` | Changes I/O behaviour |
 | `FUNCTION_TRACER` | pulls `FUNCTION_GRAPH_TRACER`, `FTRACE_MCOUNT_RECORD` | `-pg` on every function → size + overhead |
 | `TRANSPARENT_HUGEPAGE` | defaults to `THP_ALWAYS=y` when enabled | Must force `MADVISE`; latency risk on Android |
 | `CPU_THERMAL` | `drivers/thermal/cpu_cooling.c` present | May register a cooling device competing with `mtk_thermal.c` |
 | `PM_AUTOSLEEP` | config-clean | Android manages sleep via its own wakeup sources |
 
-> ℹ️ Isolation is implemented as a **separate manual-only workflow publishing a
-> pre-release**, because this session tracks one fixed branch. The guarantee is
-> the same: experimental code cannot enter a stable build.
+> ℹ️ The SUSFS build (`susfs.yml`) is the project's only experimental lane: a
+> **separate manual-only workflow publishing a pre-release**. Experimental code
+> cannot enter a stable build by accident.
 
 ---
 
