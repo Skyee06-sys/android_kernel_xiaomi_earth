@@ -192,16 +192,18 @@ python3 scripts/fix_skmsg_order.py --kernel-dir kernel           # apply + print
 It is idempotent, asserts pure code motion, and exits non-zero if the tree does
 not match the expected upstream body.
 
-### The third workflow
+### Two workflows only
 
-| | Experimental |
-|---|---|
-| File | `.github/workflows/experimental.yml` |
-| Trigger | **`workflow_dispatch` only — no `push` trigger at all** |
-| Adds | `LTO_CLANG`, `THINLTO`, `CFI_CLANG`, `CFI_PERMISSIVE`, `SHADOW_CALL_STACK` |
-| SUSFS | ❌ excluded, so an LTO failure cannot be confused with a SUSFS failure |
-| Compiler | pinned **clang-16** (better matched to the 4.19 LTO backport) |
-| Tag | `earth-experimental-<n>`, **pre-release** |
+| | Stable | SUSFS |
+|---|---|---|
+| File | `.github/workflows/blank.yml` | `.github/workflows/susfs.yml` |
+| Trigger | push to `main` (docs/tools excluded) + manual | **manual only** |
+| Compiler | pinned **clang-18** | pinned **clang-18** |
+| Tag | `earth-stable-<n>` | `earth-susfs-<n>` |
+| Release type | normal | **pre-release** |
+
+> The LTO/CFI/SCS experimental workflow was **removed** on 2026-11-27 by project
+> decision. There is no third build. LTO/CFI/SCS were never built or tested.
 
 ---
 

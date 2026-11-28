@@ -66,7 +66,7 @@ the device "secure" — it documents which mitigations are actually compiled in.
 | Compile-time bounds checks | ✅ **Enabled in C1** (`FORTIFY_SOURCE=y`) | Done | Small size increase |
 
 | No ptrace restriction | `SECURITY_YAMA=n` | **Held** — your decision | May break KernelSU-Next, debuggers and root tools. Must be verified first. |
-| CFI / LTO / shadow stack | `n` in stable/SUSFS; **`y` in `experimental.yml`** with `CFI_PERMISSIVE=y` | Isolated experiment, manual-only pre-release | High risk of breaking MTK vendor drivers; excluded from stable until boot + runtime testing pass |
+| CFI / LTO / shadow stack | `n` in **both** builds | **Declined — not pursued** | Selectable with clang+lld, but dropped by project decision. **Never built or tested**, so no claim is made about whether they work here. Remaining hardening comes from C1 (slab freelist random+hardened, `FORTIFY_SOURCE`, `HARDENED_USERCOPY_FALLBACK=n`, `BPF_UNPRIV_DEFAULT_OFF`). |
 | Modules unsigned | `MODULE_SIG=n` | **Declined** | Enabling auto-generates a random key per build (`MODULE_SIG_ALL=y`), breaking reproducibility, and is pointless without `SIG_FORCE` |
 | Zero-on-free | `INIT_ON_FREE_DEFAULT_ON=n` | **Declined** | Clears memory on every free — measurable cost, unclear gain given zero-on-alloc is already on |
 

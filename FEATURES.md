@@ -28,13 +28,15 @@ repository is a measurement. Boot behaviour is unverified until tested on device
 
 ## 📦 Which build has what
 
-| Feature group | Stable | SUSFS | Experimental (LTO) |
-|---|:---:|:---:|:---:|
-| Base + Tier A + Group 2/4 | ✅ | ✅ | ✅ |
-| Phase C1 hardening + tuning | ✅ | ✅ | ✅ |
-| Phase C2 subsystems | ✅ | ✅ | ✅ |
-| SUSFS v1.5.5 | ❌ | ✅ | ❌ *(excluded to isolate LTO)* |
-| LTO + CFI + SCS | ❌ | ❌ | ✅ **pre-release, manual only** |
+**Two builds only.** There is no third/experimental build.
+
+| Feature group | Stable | SUSFS |
+|---|:---:|:---:|
+| Base + Tier A + Group 2/4 | ✅ | ✅ |
+| Phase C1 hardening + tuning | ✅ | ✅ |
+| Phase C2 subsystems | ✅ | ✅ |
+| SUSFS v1.5.5 | ❌ | ✅ |
+| LTO + CFI + SCS | ❌ **declined** | ❌ **declined** |
 
 ---
 
@@ -187,8 +189,8 @@ logs `energy model register result %d` at the line cited above.
 | **FORTIFY_SOURCE** | **Enabled** | `y` (C1) | `include/linux/string.h`, `lib/string.c` |
 | **Strict usercopy** | **Enabled** | `HARDENED_USERCOPY_FALLBACK=n` (C1) | `security/Kconfig:174-180` — was `y`, downgrading violations to WARN |
 | **`SECURITY_YAMA`** | Available-but-disabled | `n` | `security/yama/yama_lsm.c` present. **Kept off** pending KernelSU-Next / root-tool / debugging compatibility verification |
-| **LTO_CLANG + THINLTO + CFI_CLANG** | **Experimental** | `n` in stable/SUSFS; **`y` in `experimental.yml`** with `CFI_PERMISSIVE=y` | `arch/arm64/Kconfig:61,62`; `arch/Kconfig:530,560`; `Makefile:864-877,894-904`. Pinned clang-16 |
-| **SHADOW_CALL_STACK** | **Experimental** | `n` in stable/SUSFS; **`y` in `experimental.yml`** | `arch/arm64/Kconfig:63,988` (clang ≥7); `asm/scs.h` present |
+| **LTO_CLANG + THINLTO + CFI_CLANG** | **Available-but-disabled — declined** | `n` in both builds | Selectable with clang+lld (`arch/arm64/Kconfig:61,62`; `arch/Kconfig:530,560`; `Makefile:864-877,894-904`), but **not pursued** by project decision. **Never built or tested.** |
+| **SHADOW_CALL_STACK** | **Available-but-disabled — declined** | `n` in both builds | `arch/arm64/Kconfig:63,988` (clang ≥7); `asm/scs.h` present. **Not pursued; never built or tested.** |
 | **`MODULE_SIG`** | **Declined** | `n` | Auto-selects `MODULE_SIG_ALL=y` + a generated `certs/signing_key.pem` → breaks build reproducibility |
 | **`SUS_SU`** | **Unsupported** | `=n` | Requires kprobes; not viable on this non-GKI 4.19 kernel |
 | **`avc_log_spoofing`, `emulate_vold_app_data`** | **Unsupported** | — | Absent from SUSFS v1.5.5 kernel-4.19 source |
