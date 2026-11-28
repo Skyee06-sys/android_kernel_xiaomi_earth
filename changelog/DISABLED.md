@@ -63,7 +63,7 @@ This was discovered by build **#13 failing**, not by reading a feature list.
 | **ZRAM_MEMORY_TRACKING** | Depends on **`DEBUG_FS`**, which stays off to avoid exposing kernel internals. It's a debugging aid, not a user feature. |
 | **F2FS_CHECK_FS** | Runtime consistency checks — real overhead, no user benefit for daily use. |
 | **DEBUG_FS** | Kept off deliberately. Note: `SCHEDSTATS` needs `DEBUG_KERNEL` + `PROC_FS`, **not** debugfs, so monitoring was added without it. |
-| **LTO_CLANG**, **CFI_CLANG**, **SHADOW_CALL_STACK** | ⚠️ **Correction:** earlier text claimed Kconfig drops these. They are in fact **available with clang+lld** (`arch/arm64/Kconfig:61,63`; `asm/scs.h` present) and resolved `n` only because the local probe used gcc. They are now **declined by project decision (2026-11-27)** — the experimental workflow that briefly carried them was removed. They were **never built or tested**. They did contribute to verifier false-failures when the whole defconfig was checked. |
+| **LTO_CLANG**, **CFI_CLANG**, **SHADOW_CALL_STACK** | ⚠️ **Correction:** earlier text claimed Kconfig drops these. They are in fact **available with clang+lld** (`arch/arm64/Kconfig:61,63`; `asm/scs.h` present) and resolved `n` only because the local probe used gcc. They are now **declined by project decision (2026-11-27)**; the experimental workflow that briefly carried them was deleted, and they were **never built or tested**. They did contribute to verifier false-failures when the whole defconfig was checked. |
 
 ---
 
@@ -79,12 +79,12 @@ they change behaviour and must not ride along in a stable kernel.
 | **Game controllers** — `JOYSTICK_XPAD`(+FF/LEDS), `INPUT_JOYDEV`, `HID_SONY`, `HID_MICROSOFT`, `HID_NINTENDO`, `HID_LOGITECH`(+HIDPP), `HID_STEAM`, `HID_BETOP_FF` | All verified **available** and low-risk. Evaluated and offered; **not requested**, so not added. |
 | **USB serial** — `CH341`, `CP210X`, `FTDI_SIO`, `PL2303` | Available; useful for OTG hardware work. Not requested. |
 | **SECURITY_YAMA** | **Held by decision:** keep disabled until KernelSU-Next, debugger and root-tool compatibility is verified. `security/yama/yama_lsm.c` present; resolves cleanly with no side effects. |
-| **LTO_CLANG + CFI_CLANG** | **Declined — not pursued** (decision 2026-11-27). Available with clang+lld, but MTK vendor drivers frequently break under LTO. The isolated experimental workflow was removed. **Never built or tested.** |
-| **SHADOW_CALL_STACK** | **Declined — not pursued** (decision 2026-11-27). Available (`arch/arm64/Kconfig:63`, `asm/scs.h`); per-thread memory cost. **Never built or tested.** |
-| **FUNCTION_TRACER** | Pulls `FUNCTION_GRAPH_TRACER` + `FTRACE_MCOUNT_RECORD` → `-pg` on every function (size + overhead). Held back; not scheduled. |
-| **TRANSPARENT_HUGEPAGE** | Enabling defaults to `THP_ALWAYS=y`, a latency risk on Android. Would require explicit `MADVISE`. Held back; not scheduled. |
-| **CPU_THERMAL** | `drivers/thermal/cpu_cooling.c` present, but may register a cooling device competing with `mtk_thermal.c`. Held back; not scheduled. |
-| **PM_AUTOSLEEP** | Android manages sleep via its own wakeup sources; conflict risk. Held back; not scheduled. |
+| **LTO_CLANG + CFI_CLANG** | **Available** with clang+lld. Real hardening/optimisation potential, but MTK vendor drivers frequently break under LTO. **Declined — not pursued.** Never built or tested. |
+| **SHADOW_CALL_STACK** | **Available** (`arch/arm64/Kconfig:63`, `asm/scs.h`). Per-thread memory cost. **Declined — not pursued.** Never built or tested. |
+| **FUNCTION_TRACER** | Pulls `FUNCTION_GRAPH_TRACER` + `FTRACE_MCOUNT_RECORD` → `-pg` on every function (size + overhead). Not scheduled. |
+| **TRANSPARENT_HUGEPAGE** | Enabling defaults to `THP_ALWAYS=y`, a latency risk on Android. Would require explicit `MADVISE`. Not scheduled. |
+| **CPU_THERMAL** | `drivers/thermal/cpu_cooling.c` present, but may register a cooling device competing with `mtk_thermal.c`. Not scheduled. |
+| **PM_AUTOSLEEP** | Android manages sleep via its own wakeup sources; conflict risk. Not scheduled. |
 | **ZSMALLOC_STAT** | **Declined, not deferred:** `mm/Kconfig:617` **`select DEBUG_FS`** → forces debugfs on plus 14 further debug symbols. |
 | **MODULE_SIG** | **Declined:** auto-selects `MODULE_SIG_ALL=y` and a generated `certs/signing_key.pem`, breaking build reproducibility; pointless without `SIG_FORCE`. |
 | **INIT_ON_FREE_DEFAULT_ON** | **Declined:** clears memory on every free; zero-on-alloc is already enabled. |
@@ -109,7 +109,7 @@ Re-adding these would be noise. They were verified present and left alone:
 
 The SUSFS build is a **separate workflow**, **separate ZIP**, **separate tag**,
 marked **pre-release**, and **manual-trigger only**. It can never leak into the
-stable kernel. Invasive work (MGLRU, MM backports) would follow the
+stable kernel. Invasive work (MGLRU, LTO_CLANG, MM backports) would follow the
 same rule: test independently, revert on failure, never merge until proven.
 
 ⬅️ [Back to changelog](../CHANGELOG.md)

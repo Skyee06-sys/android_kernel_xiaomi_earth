@@ -10,6 +10,22 @@ useful part of this project's history.
 
 ---
 
+## ↩️ Reverted to this configuration — 2026-11-27
+
+Phases B, C1, C2 and C3 were **reverted in full**. Both workflows are now
+**byte-identical to commit `2fc7655`**, the source that built the two releases
+below. Requested options are back to **147** (stable) / **163** (SUSFS).
+`scripts/fix_skmsg_order.py` was deleted along with C2.
+
+**No build of B/C1/C2 ever succeeded**, so no published release ever contained
+those options — nothing was taken away from any ZIP.
+
+The failure post-mortems below are kept deliberately: the cache-key bug, the
+`skmsg.c` vendor defect and the BBR silent default are real findings that outlive
+the code that exposed them.
+
+---
+
 ## ✅ Currently published
 
 | Build | Tag | Run ID | Result | ZIP |
@@ -76,7 +92,7 @@ Manual-only. Never runs on push.
 
 ---
 
-## 🗑️ Discontinued — LTO + CFI + SCS experimental workflow
+## 🗑️ Discontinued — LTO + CFI + SCS experimental workflow *(deleted)*
 
 **Removed on 2026-11-27 by project decision.** `.github/workflows/experimental.yml`
 was deleted from the repository and disabled on GitHub. The project now has
