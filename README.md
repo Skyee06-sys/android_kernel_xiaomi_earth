@@ -127,7 +127,6 @@ trap, and the BBR-default bug.
 |---|---|---|
 | `blank.yml` | push to `main` (docs/tools excluded) | stable release |
 | `susfs.yml` | **manual only** | pre-release |
-| `experimental.yml` | **manual only** | pre-release (LTO/CFI/SCS) |
 
 ---
 

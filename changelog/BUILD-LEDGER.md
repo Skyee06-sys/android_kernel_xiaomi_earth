@@ -21,12 +21,18 @@ useful part of this project's history.
 
 ##  Stable workflow (`blank.yml`)
 
+> † Run records #23–#25 were **deleted on GitHub**, so their IDs are kept for the
+> record but no longer link to anything. The post-mortems below preserve what
+> happened. #25 failed after the `skmsg.c` fix and was **not diagnosed** before
+> work was paused; it is the open question for the next build.
+
 Runs GitHub still retains:
 
 | Run | ID | Result | Source | What it was |
 |:---:|---|:---:|---|---|
-| **#24** | 46176922148 | ❌ | `9c1428b` | Cache fixed — reached the compiler (~20 min). **Real in-tree defect:** `net/core/skmsg.c` calls `sk_psock_from_strp()` before defining it. Exposed by C2's `BPF_STREAM_PARSER=y`. |
-| #23 | 46176374866 | ❌ | `6e5501a` | Phase B/C1/C2 — **failed at `Restore ccache`**: cache key contained commas. Never reached the compiler. |
+| #24 | 46176922148 † | ❌ | `9c1428b` | Cache fixed — reached the compiler (~20 min). **Real in-tree defect:** `net/core/skmsg.c` calls `sk_psock_from_strp()` before defining it. Exposed by C2's `BPF_STREAM_PARSER=y`. |
+| #23 | 46176374866 † | ❌ | `6e5501a` | Phase B/C1/C2 — **failed at `Restore ccache`**: cache key contained commas. Never reached the compiler. |
+| **#25** | 46179343746 † | ❌ | `8a0838c` | `skmsg.c` fixed; got further (~24 min) then failed. **Not diagnosed** — run record deleted. |
 | #22 | 46137709296 | ✅ | `2fc7655` | Traffic control + proxy/firewall + monitoring; **BBR default fixed** |
 | #20 | 46128068561 | ✅ | `4d6c7ee` | Post-cleanup rebuild; `tools/` added, doc/tool trigger filter |
 | #19 | 46126184460 | ✅ | `db5b925` | SUSFS usage guide + version recording |
@@ -59,8 +65,9 @@ Manual-only. Never runs on push.
 
 | Run | ID | Result | Source | What it was |
 |:---:|---|:---:|---|---|
-| **#7** | 46176930512 | ❌ | `9c1428b` | Same `skmsg.c` compile error as stable #24. |
-| #6 | 46176386174 | ❌ | `6e5501a` | Phase B/C1/C2 — same comma-in-cache-key failure at `Restore ccache`. |
+| #7 | 46176930512 † | ❌ | `9c1428b` | Same `skmsg.c` compile error as stable #24. |
+| #6 | 46176386174 † | ❌ | `6e5501a` | Phase B/C1/C2 — same comma-in-cache-key failure at `Restore ccache`. |
+| **#8** | 46179349690 † | ❌ | `8a0838c` | Same attempt as stable #25. **Not diagnosed** — run record deleted. |
 | #5 | 46137717612 | ✅ | `2fc7655` | Same features as stable-22 + SUSFS v1.5.5 |
 | #4 | 46123981627 | ✅ | `050caac` | `REVISIONS.txt` now records `susfs_version` |
 | #3 | 46122026185 | ✅ | `f4a33c3` | First SUSFS build published to Releases |
@@ -69,20 +76,25 @@ Manual-only. Never runs on push.
 
 ---
 
-## 🧬 Experimental workflow (`experimental.yml`) — LTO + CFI + SCS
+## 🗑️ Discontinued — LTO + CFI + SCS experimental workflow
 
-Manual-only, pre-release. **SUSFS deliberately excluded.** Isolated so an LTO
-failure can never be mistaken for a SUSFS failure, and so experimental options
-can never reach a stable release by accident.
+**Removed on 2026-11-27 by project decision.** `.github/workflows/experimental.yml`
+was deleted from the repository and disabled on GitHub. The project now has
+**two builds only**: stable (`blank.yml`) and SUSFS (`susfs.yml`).
 
-| Run | ID | Result | Source | What it was |
-|:---:|---|:---:|---|---|
-| **#2** | 46176932686 | ❌ | `9c1428b` | Same `skmsg.c` compile error. **LTO still untested** — the build died in `net/core`, before the LTO link stage. |
-| #1 | 46176388608 | ❌ | `6e5501a` | First dispatch — failed at `Restore ccache` (comma in key), **before** any LTO code was compiled. LTO itself is still untested. |
+History is kept because failures are part of the record:
 
-> ⚠️ **Neither run #1 nor #2 says anything about whether LTO works on this
-> tree.** #1 died in the cache step; #2 died compiling `net/core/skmsg.c`, long
-> before the LTO link stage. The LTO question remains open.
+| Run | Result | Source | What it was |
+|:---:|:---:|---|---|
+| #3 | ❌ | `8a0838c` | Third dispatch, with the `skmsg.c` fix. Outcome not diagnosed before the workflow was dropped. |
+| #2 | ❌ | `9c1428b` | `skmsg.c` compile error — died in `net/core`, long before the LTO link stage. |
+| #1 | ❌ | `6e5501a` | Failed at `Restore ccache` (comma in key), before any code was compiled. |
+
+> ⚠️ **LTO / CFI / SCS were never actually built or tested on this tree.** No run
+> ever reached the LTO link stage. Nothing is claimed about whether they would
+> work here — the question was dropped, not answered.
+>
+> ℹ️ GitHub run records for #1–#3 were deleted, so there are no run links.
 
 ---
 
@@ -159,7 +171,6 @@ names contain commas:
 ```
 Build earth Kernel (LineageOS 24.0 + KernelSU-Next, stable)
 SUSFS experimental build (isolated, manual only)
-EXPERIMENTAL earth Kernel (LTO + CFI + SCS, isolated, manual only)
 ```
 
 `actions/cache` rejects commas outright:

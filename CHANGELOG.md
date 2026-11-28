@@ -49,12 +49,52 @@ was made and **what it should improve**. Newest first.
 
 ---
 
+## [Scope change] — 2026-11-27 · LTO/CFI/SCS experimental build dropped
+
+❌ **Removed `.github/workflows/experimental.yml`.** The project is back to
+**two builds only**:
+
+| Workflow | Trigger | Output |
+|---|---|---|
+| `blank.yml` | push to `main` (docs/tools excluded) + manual | `earth-stable-<n>` release |
+| `susfs.yml` | **manual only** | `earth-susfs-<n>` **pre-release** |
+
+**Why:** dropped by project decision. Not because it failed — although it never
+succeeded either.
+
+📊 **Honest status of LTO / CFI / SHADOW_CALL_STACK:** they are *selectable* on
+this tree with clang+lld (`arch/arm64/Kconfig:61,62,63,988`; `asm/scs.h`;
+`Makefile:864-877,894-904`), but they were **never built and never tested**. No
+experimental run ever reached the LTO link stage:
+
+| Run | Died at |
+|:---:|---|
+| #1 | `Restore ccache` — comma in the cache key |
+| #2 | compiling `net/core/skmsg.c` — the in-tree declaration-order bug |
+| #3 | not diagnosed before the workflow was dropped |
+
+So the correct label is **Available-but-disabled — declined**, *not*
+"unsupported" and *not* "experimental". Nothing is claimed about whether LTO
+would work here. Both remaining builds set these options to `n`.
+
+🔧 **Focus now:** get **stable** and **SUSFS** green. Stable #25 / SUSFS #8 failed
+after the `skmsg.c` fix and were **not diagnosed** (their GitHub run records were
+deleted). That is the open question the next build answers.
+
+📚 Docs updated in the same commit: `README.md`, `FEATURES.md` (two-column build
+matrix), `SECURITY.md`, `BUILD_GUIDE.md` (two-workflow table),
+`KERNEL_CONFIG.md` (declined section), `FEATURES_LEFT.md`, `CONTRIBUTING.md`,
+`FINAL_KERNEL_REPORT.md`, `changelog/DISABLED.md`, `changelog/BUILD-LEDGER.md`
+(discontinued section; deleted run IDs marked †).
+
+---
+
 ## [Source fix] — 2026-11-27 · `skmsg.c` declaration order (C2 prerequisite)
 
 🐛 **A real defect in the LineageOS tree, exposed by Phase C2.** Stable
-[#24](https://github.com/Skyee06-sys/android_kernel_xiaomi_earth/actions/runs/46176922148),
-SUSFS [#7](https://github.com/Skyee06-sys/android_kernel_xiaomi_earth/actions/runs/46176930512) and
-experimental [#2](https://github.com/Skyee06-sys/android_kernel_xiaomi_earth/actions/runs/46176932686)
+#24,
+SUSFS #7 and
+experimental #2
 all compiled for ~20 minutes, then failed identically on `net/core/skmsg.o`.
 
 | | Before | After |
@@ -101,9 +141,9 @@ scripts + manual invocation), `changelog/BUILD-LEDGER.md` (post-mortem 8).
 ## [CI fix] — 2026-11-27 · cache key, action runtime, warning counter
 
 🐛 **All three Phase B/C workflows failed at `Restore ccache` before compiling.**
-Stable [#23](https://github.com/Skyee06-sys/android_kernel_xiaomi_earth/actions/runs/46176374866),
-SUSFS [#6](https://github.com/Skyee06-sys/android_kernel_xiaomi_earth/actions/runs/46176386174),
-experimental [#1](https://github.com/Skyee06-sys/android_kernel_xiaomi_earth/actions/runs/46176388608).
+Stable #23,
+SUSFS #6,
+experimental #1.
 
 | | Before | After |
 |---|---|---|
@@ -188,7 +228,10 @@ Requesting `=n` was previously unverified, so Kconfig could silently re-enable a
 symbol via `default y` or a `select`. The verifier now checks `=n` requests in the
 final `.config` too. Dry run: **159 `=y` + 2 `=n` + 2 string/numeric**, exit 0.
 
-### 🧪 Phase C3 — new isolated experimental workflow
+### 🧪 Phase C3 — new isolated experimental workflow *(superseded — later removed)*
+
+> ⚠️ **Historical entry.** This workflow was **removed on 2026-11-27** by project
+> decision. See the *Scope change* entry at the top. Kept for the record only.
 
 `.github/workflows/experimental.yml` — **`workflow_dispatch` only, no `push`
 trigger**, publishes `earth-experimental-<n>` as a **pre-release**.

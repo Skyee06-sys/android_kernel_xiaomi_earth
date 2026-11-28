@@ -76,12 +76,12 @@ features, and the changelog does not count them as additions.
 | `BPF_STREAM_PARSER` | C2 | selects `STREAM_PARSER=y` |
 | `BLK_DEV_THROTTLING` | C2 | adds `BLK_DEV_THROTTLING_LOW=n` |
 | `NF_CONNTRACK_TIMEOUT` | C2 | adds `NF_CT_NETLINK_TIMEOUT=n` |
-| `BLK_WBT` | C3 experimental | auto-selects `BLK_WBT_MQ=y` |
-| `F2FS_FS_COMPRESSION` | C3 experimental | auto-selects LZ4 + LZO + ZSTD |
-| `LTO_CLANG`, `CFI_CLANG`, `SHADOW_CALL_STACK` | C3 experimental | require clang + lld |
-| `FUNCTION_TRACER` | C3 experimental | pulls `FUNCTION_GRAPH_TRACER`, `FTRACE_MCOUNT_RECORD` |
-| `TRANSPARENT_HUGEPAGE` | C3 experimental | defaults to `THP_ALWAYS=y` — must force `MADVISE` |
-| `CPU_THERMAL`, `PM_AUTOSLEEP` | C3 experimental | config-clean but runtime conflict risk |
+| `BLK_WBT` | held back — not scheduled | auto-selects `BLK_WBT_MQ=y` |
+| `F2FS_FS_COMPRESSION` | held back — not scheduled | auto-selects LZ4 + LZO + ZSTD |
+| `LTO_CLANG`, `CFI_CLANG`, `SHADOW_CALL_STACK` | **declined — not pursued** | require clang + lld; never built or tested |
+| `FUNCTION_TRACER` | held back — not scheduled | pulls `FUNCTION_GRAPH_TRACER`, `FTRACE_MCOUNT_RECORD` |
+| `TRANSPARENT_HUGEPAGE` | held back — not scheduled | defaults to `THP_ALWAYS=y` — must force `MADVISE` |
+| `CPU_THERMAL`, `PM_AUTOSLEEP` | held back — not scheduled | config-clean but runtime conflict risk |
 
 **Method:** each candidate was resolved *individually* against the baseline and
 the full config diffed, so the side effects above are observed, not guessed.
@@ -304,7 +304,7 @@ CI then asserts, in the **final** `out/.config`:
 predicted. **Zero** previously-enabled options were lost. Guards confirmed unchanged:
 `DEBUG_FS=n`, `NFS_FS=n`, `NFSD=n`, `NFT_COMPAT=y`, `THERMAL_WRITABLE_TRIPS=y`,
 `ZRAM_MEMORY_TRACKING=n`, `SCHED_AUTOGROUP=n`, `TRANSPARENT_HUGEPAGE=n`,
-`MODULE_SIG=n`, and **`LTO_CLANG=n` in stable/SUSFS** (experimental isolation holds).
+`MODULE_SIG=n`, and **`LTO_CLANG=n` in both builds** (LTO/CFI/SCS declined).
 
 ### Verifier now asserts `=n` too
 
@@ -316,22 +316,24 @@ Dry run: **159 `=y` + 2 `=n` + 2 string/numeric**, exit 0.
 
 ---
 
-## 🧪 Phase C3 — experimental workflow only
+## ❌ LTO / CFI / SCS — declined, not pursued
 
-`.github/workflows/experimental.yml` adds, on top of everything above:
+**Removed from the project on 2026-11-27 by decision.** The separate
+experimental workflow that briefly carried these options has been deleted.
+There are now **two builds only**: stable and SUSFS. Both set these to `n`.
 
-| Option | Value | Availability evidence |
+| Option | Value in both builds | Availability evidence (recorded for accuracy, not as a plan) |
 |---|---|---|
-| `LTO_CLANG` | `y` | `arch/arm64/Kconfig:61`; `Makefile:864-877` |
-| `THINLTO` | `y` | `arch/arm64/Kconfig:62`; `arch/Kconfig:514` |
-| `CFI_CLANG` | `y` | `arch/Kconfig:560`; `Makefile:894-904` |
-| `CFI_PERMISSIVE` | `y` | violations WARN, not panic — diagnosable |
-| `SHADOW_CALL_STACK` | `y` | `arch/arm64/Kconfig:63,988` (clang ≥7); `asm/scs.h` |
+| `LTO_CLANG` | `n` | `arch/arm64/Kconfig:61`; `Makefile:864-877` |
+| `THINLTO` | `n` | `arch/arm64/Kconfig:62`; `arch/Kconfig:514` |
+| `CFI_CLANG` | `n` | `arch/Kconfig:560`; `Makefile:894-904` |
+| `CFI_PERMISSIVE` | `n` | would make violations WARN instead of panic |
+| `SHADOW_CALL_STACK` | `n` | `arch/arm64/Kconfig:63,988` (clang ≥7); `asm/scs.h` |
 
-Prerequisites verified: `KALLSYMS=y`, `KASAN` unset, `HAVE_C_RECORDMCOUNT=y`,
-`FTRACE_MCOUNT_RECORD` unset. These resolve `n` under gcc and require clang+lld,
-which is why they are built with a pinned **clang-16** rather than the stable
-build's clang-18.
+These symbols **are** selectable with clang+lld — the earlier claim that Kconfig
+drops them was wrong and stays corrected. But they were **never built and never
+tested** on this tree, so no statement is made about whether they work. They are
+recorded as *available-but-disabled / declined*, not as experimental or planned.
 
 ---
 
