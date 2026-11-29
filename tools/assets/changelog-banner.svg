@@ -1,0 +1,109 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Animated CI pipeline banner for CHANGELOG.md.
+
+  WHY SMIL AND NOT CSS/JS
+  GitHub sanitizes rendered Markdown: inline svg, script, style and CSS
+  keyframes are all stripped. But an SVG *referenced as an image* is fetched
+  by camo and rendered by the browser in "secure animated mode", where
+  scripting is disabled and declarative animation still runs. So SMIL
+  animate elements are the one mechanism that reliably moves on GitHub.
+
+  WHY THIS FILE LIVES UNDER tools/
+  blank.yml triggers a stable build on any push to main except '**.md' and
+  'tools/**'. Keeping the asset here means adding or editing it cannot fire a
+  build. See KNOWN_ISSUES.md KI-014.
+
+  The five stages below are the real CI steps, in order, weighted roughly to
+  their real duration (compile dominates).
+-->
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="200" viewBox="0 0 880 200" role="img" aria-labelledby="t d">
+  <title id="t">earth Kernel build pipeline</title>
+  <desc id="d">Animation of the five CI stages: clone and patch, compile, verify, package, publish. Ends at the current flashable builds, stable-29 and susfs-10.</desc>
+
+  <rect x="0.5" y="0.5" width="879" height="199" rx="12" fill="#0d1117" stroke="#30363d"/>
+
+  <!-- heading -->
+  <text x="32" y="42" font-family="system-ui,-apple-system,Segoe UI,Helvetica,Arial,sans-serif" font-size="21" font-weight="600" fill="#e6edf3">earth Kernel<tspan dx="10" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="14" font-weight="400" fill="#8b949e">/ build pipeline</tspan></text>
+
+  <!-- live dot -->
+  <circle cx="828" cy="36" r="5" fill="#3fb950">
+    <animate attributeName="opacity" values="1;0.25;1" dur="2s" repeatCount="indefinite"/>
+  </circle>
+  <text x="700" y="41" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="12" fill="#8b949e">4.19.325</text>
+
+  <text x="32" y="66" font-family="system-ui,-apple-system,Segoe UI,Helvetica,Arial,sans-serif" font-size="12.5" fill="#8b949e">Redmi 12C / POCO C55 · MediaTek MT6768 · LineageOS 24.0 · arm64</text>
+
+  <!-- ===== stage 1: clone ===== -->
+  <g>
+    <rect x="32" y="88" width="152" height="40" rx="8" fill="#161b22" stroke="#30363d"/>
+    <text x="52" y="113" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="12.5" fill="#484f58">1 Clone+Patch</text>
+    <g opacity="0">
+      <rect x="32" y="88" width="152" height="40" rx="8" fill="#0f2417" stroke="#238636"/>
+      <text x="52" y="113" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="12.5" fill="#3fb950">1 Clone+Patch</text>
+      <animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.05;0.08;0.95;1" dur="8s" repeatCount="indefinite"/>
+    </g>
+  </g>
+
+  <!-- ===== stage 2: compile (the long one) ===== -->
+  <g>
+    <rect x="198" y="88" width="152" height="40" rx="8" fill="#161b22" stroke="#30363d"/>
+    <text x="218" y="113" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="12.5" fill="#484f58">2 Compile</text>
+    <g opacity="0">
+      <rect x="198" y="88" width="152" height="40" rx="8" fill="#0f2417" stroke="#238636"/>
+      <text x="218" y="113" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="12.5" fill="#3fb950">2 Compile</text>
+      <animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.20;0.23;0.95;1" dur="8s" repeatCount="indefinite"/>
+    </g>
+  </g>
+
+  <!-- ===== stage 3: verify ===== -->
+  <g>
+    <rect x="364" y="88" width="152" height="40" rx="8" fill="#161b22" stroke="#30363d"/>
+    <text x="384" y="113" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="12.5" fill="#484f58">3 Verify</text>
+    <g opacity="0">
+      <rect x="364" y="88" width="152" height="40" rx="8" fill="#0f2417" stroke="#238636"/>
+      <text x="384" y="113" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="12.5" fill="#3fb950">3 Verify</text>
+      <animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.475;0.505;0.95;1" dur="8s" repeatCount="indefinite"/>
+    </g>
+  </g>
+
+  <!-- ===== stage 4: package ===== -->
+  <g>
+    <rect x="530" y="88" width="152" height="40" rx="8" fill="#161b22" stroke="#30363d"/>
+    <text x="550" y="113" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="12.5" fill="#484f58">4 Package</text>
+    <g opacity="0">
+      <rect x="530" y="88" width="152" height="40" rx="8" fill="#0f2417" stroke="#238636"/>
+      <text x="550" y="113" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="12.5" fill="#3fb950">4 Package</text>
+      <animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.575;0.605;0.95;1" dur="8s" repeatCount="indefinite"/>
+    </g>
+  </g>
+
+  <!-- ===== stage 5: publish ===== -->
+  <g>
+    <rect x="696" y="88" width="152" height="40" rx="8" fill="#161b22" stroke="#30363d"/>
+    <text x="716" y="113" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="12.5" fill="#484f58">5 Publish</text>
+    <g opacity="0">
+      <rect x="696" y="88" width="152" height="40" rx="8" fill="#0f2417" stroke="#238636"/>
+      <text x="716" y="113" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="12.5" fill="#3fb950">5 Publish</text>
+      <animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.675;0.705;0.95;1" dur="8s" repeatCount="indefinite"/>
+    </g>
+  </g>
+
+  <!-- progress track -->
+  <rect x="32" y="146" width="816" height="6" rx="3" fill="#161b22"/>
+  <rect x="32" y="146" width="0" height="6" rx="3" fill="#238636">
+    <animate attributeName="width" values="0;816;816;0" keyTimes="0;0.725;0.95;1" dur="8s" repeatCount="indefinite"/>
+  </rect>
+
+  <!-- result -->
+  <g opacity="0">
+    <text x="32" y="180" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="12.5" fill="#3fb950">✓ flashable ZIP</text>
+    <text x="160" y="180" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="12.5" fill="#e6edf3">earth-stable-29</text>
+    <text x="286" y="180" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="12.5" fill="#8b949e">·</text>
+    <text x="300" y="180" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="12.5" fill="#d29922">earth-susfs-10</text>
+    <animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.70;0.745;0.95;1" dur="8s" repeatCount="indefinite"/>
+  </g>
+
+  <!-- the caveat is always visible, never animated away -->
+  <text x="560" y="180" font-family="system-ui,-apple-system,Segoe UI,Helvetica,Arial,sans-serif" font-size="11.5" fill="#8b949e">compiles ≠ boot-tested</text>
+</svg>
