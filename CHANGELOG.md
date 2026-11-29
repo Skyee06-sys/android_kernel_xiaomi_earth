@@ -2,15 +2,22 @@
 
 # 📋 earth Kernel — Changelog
 
-**Redmi 12C / POCO C55** (`earth` / `aether`) · MediaTek **MT6768** · Linux **4.19.325** · LineageOS **24.0**
+![earth Kernel build pipeline: clone and patch, compile, verify, package, publish](tools/assets/changelog-banner.svg)
 
 [![Stable build](https://github.com/Skyee06-sys/android_kernel_xiaomi_earth/actions/workflows/blank.yml/badge.svg)](https://github.com/Skyee06-sys/android_kernel_xiaomi_earth/actions/workflows/blank.yml)
-![Kernel](https://img.shields.io/badge/kernel-4.19.325-blue)
-![Device](https://img.shields.io/badge/device-earth%20%7C%20aether-orange)
 ![SUSFS](https://img.shields.io/badge/SUSFS-v1.5.5-purple)
 ![Boot tested](https://img.shields.io/badge/boot--tested-no-red)
 
 </div>
+
+<!--
+  The banner above is an animated SVG. It works because GitHub renders an SVG
+  *referenced as an image* in "secure animated mode": scripting is disabled but
+  declarative SMIL animation still runs. Inline <svg>, script, style and CSS
+  keyframes are all stripped from Markdown, so those routes do not work.
+  Asset lives under tools/ so that editing it cannot trigger a build (KI-014).
+  GitHub's image proxy caches aggressively, so a changed banner may lag.
+-->
 
 > ### ⚠️ The honesty rule
 >
