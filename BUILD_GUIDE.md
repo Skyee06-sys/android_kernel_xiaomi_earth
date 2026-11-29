@@ -196,10 +196,9 @@ The workflow extracts real compiler diagnostics into GitHub annotations:
 **Procedure:** read the annotation → find the root cause → fix the cause → add a
 check so it cannot recur → rebuild. Never retry blindly and never hide the error.
 
-Historical post-mortems: [changelog/BUILD-LEDGER.md](changelog/BUILD-LEDGER.md).
 
 ---
 
 ## 🔗 Related
 
-[KERNEL_CONFIG.md](KERNEL_CONFIG.md) · [CONTRIBUTING.md](CONTRIBUTING.md) · [changelog/BUILD-LEDGER.md](changelog/BUILD-LEDGER.md)
+[KERNEL_CONFIG.md](KERNEL_CONFIG.md) · [CONTRIBUTING.md](CONTRIBUTING.md)

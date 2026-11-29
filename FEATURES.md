@@ -4,9 +4,8 @@ Authoritative feature list with **source-code evidence** and an explicit status 
 every entry. Verified against LineageOS `android_kernel_xiaomi_earth` @
 `lineage-24.0` (Linux **4.19.325**) and the configuration actually built by CI.
 
-> 📌 **Companion documents:** [KERNEL_CONFIG.md](KERNEL_CONFIG.md) has the
-> before/after config comparison · [DISABLED](changelog/DISABLED.md) has decline
-> reasons · [CHANGELOG.md](CHANGELOG.md) has the change history.
+> 📌 **Companion document:** [KERNEL_CONFIG.md](KERNEL_CONFIG.md) has the
+> before/after config comparison.
 
 ---
 
@@ -127,7 +126,7 @@ logs `energy model register result %d` at the line cited above.
 
 | Feature | Status | Config | Source evidence |
 |---|---|---|---|
-| **BBR default** | **Enabled** | `DEFAULT_BBR=y` → `DEFAULT_TCP_CONG="bbr"` | `net/ipv4/tcp_bbr.c`. Fixed in build #22 — see [CHANGELOG](CHANGELOG.md) |
+| **BBR default** | **Enabled** | `DEFAULT_BBR=y` → `DEFAULT_TCP_CONG="bbr"` | `net/ipv4/tcp_bbr.c`. Fixed in build #22 |
 | DCTCP / HSTCP / HYBLA / NV / CDG / BIC / CUBIC / Westwood / Vegas / Veno / Yeah / Illinois / LP / Scalable / HTCP | **Enabled** | `=y` | `net/ipv4/tcp_*.c` |
 | **CAKE / FQ_CODEL / PIE / CoDel / NETEM** | **Enabled** | `=y` | `net/sched/sch_cake.c`, `sch_fq_codel.c`, … |
 | HFSC / PRIO / SFQ / TBF / INGRESS / MQPRIO / FQ / HTB | **Enabled** | `=y` | `net/sched/` |
@@ -203,4 +202,4 @@ logs `energy model register result %d` at the line cited above.
 
 ## 🔗 Related
 
-[KERNEL_CONFIG.md](KERNEL_CONFIG.md) · [SECURITY.md](SECURITY.md) · [PERFORMANCE.md](PERFORMANCE.md) · [COMPATIBILITY.md](COMPATIBILITY.md) · [KNOWN_ISSUES.md](KNOWN_ISSUES.md) · [CHANGELOG.md](CHANGELOG.md)
+[KERNEL_CONFIG.md](KERNEL_CONFIG.md) · [SECURITY.md](SECURITY.md) · [PERFORMANCE.md](PERFORMANCE.md) · [COMPATIBILITY.md](COMPATIBILITY.md) · [KNOWN_ISSUES.md](KNOWN_ISSUES.md)

@@ -16,7 +16,6 @@ truthfully, it is not ready.
 
 | File | Update when |
 |---|---|
-| [CHANGELOG.md](CHANGELOG.md) | **Always** — what, why, expected benefit, risk, verification |
 | [FEATURES.md](FEATURES.md) | Any feature added / changed / removed / re-statused |
 | [KERNEL_CONFIG.md](KERNEL_CONFIG.md) | Any config change — with **before/after** values |
 | [README.md](README.md) | Downloads, highlights, build links change |
@@ -27,12 +26,10 @@ truthfully, it is not ready.
 | [BUILD_GUIDE.md](BUILD_GUIDE.md) | Workflow, toolchain or verification changes |
 | [KNOWN_ISSUES.md](KNOWN_ISSUES.md) | New limitation, or an issue fixed |
 | [SUSFS_USAGE_GUIDE.md](SUSFS_USAGE_GUIDE.md) | SUSFS version, options or module behaviour changes |
-| [changelog/BUILD-LEDGER.md](changelog/BUILD-LEDGER.md) | **Every** build — successes *and* failures |
-| [changelog/DISABLED.md](changelog/DISABLED.md) | Anything evaluated and declined |
-| `changelog/earth-*.md` | Each new release gets its own page |
 
-Use [changelog/TEMPLATE.md](changelog/TEMPLATE.md) — it has the entry format and
-the pre-merge / post-build checklists.
+Record what changed, why, the expected benefit, the risk and how it was
+verified in the pull request description. Release notes on the GitHub release
+page carry the per-build summary.
 
 ---
 
@@ -161,4 +158,4 @@ not a security boundary — see [SECURITY.md](SECURITY.md).
 
 ## 🔗 Related
 
-[changelog/TEMPLATE.md](changelog/TEMPLATE.md) · [BUILD_GUIDE.md](BUILD_GUIDE.md) · [KERNEL_CONFIG.md](KERNEL_CONFIG.md) · [CHANGELOG.md](CHANGELOG.md)
+[BUILD_GUIDE.md](BUILD_GUIDE.md) · [KERNEL_CONFIG.md](KERNEL_CONFIG.md)

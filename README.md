@@ -16,7 +16,7 @@
 
 **Built entirely in GitHub Actions — no PC required.** 📱
 
-[📥 Download](#-download) · [📋 Changelog](CHANGELOG.md) · [📖 SUSFS guide](SUSFS_USAGE_GUIDE.md) · [🔍 Full report](FINAL_KERNEL_REPORT.md)
+[📥 Download](#-download) · [📖 SUSFS guide](SUSFS_USAGE_GUIDE.md) · [🔍 Full report](FINAL_KERNEL_REPORT.md)
 
 </div>
 
@@ -72,8 +72,7 @@ The ZIP is locked to `earth`/`aether` and **refuses to flash** elsewhere.
 <tr><td>🕵️</td><td><b>SUSFS</b></td><td>v1.5.5, 13 options enabled — <b>experimental build only</b></td></tr>
 </table>
 
-📖 Full rationale for every feature: [changelog/FEATURES.md](changelog/FEATURES.md)
-❌ Everything declined and why: [changelog/DISABLED.md](changelog/DISABLED.md)
+📖 Full rationale for every feature: [FEATURES.md](FEATURES.md)
 
 ---
 
@@ -81,7 +80,6 @@ The ZIP is locked to `earth`/`aether` and **refuses to flash** elsewhere.
 
 | Document | What's inside |
 |---|---|
-| 📋 **[CHANGELOG.md](CHANGELOG.md)** | Every change with **why** and **expected benefit** |
 | ✨ **[FEATURES.md](FEATURES.md)** | Feature manifest — status + **source-code evidence** |
 | ⚙️ **[KERNEL_CONFIG.md](KERNEL_CONFIG.md)** | **Before/after** config comparison, generated from the tree |
 | 🛡️ **[SECURITY.md](SECURITY.md)** | Hardening state, gaps, root attack surface |
@@ -95,10 +93,6 @@ The ZIP is locked to `earth`/`aether` and **refuses to flash** elsewhere.
 | 📗 [KERNEL_DETAILS.md](KERNEL_DETAILS.md) | Technical reference, toolchain, manager certificate |
 | 🗺️ [FEATURES_LEFT.md](FEATURES_LEFT.md) | Roadmap — approved phases and what remains |
 | 🔍 [FINAL_KERNEL_REPORT.md](FINAL_KERNEL_REPORT.md) | The original 9-step audit |
-| 🚀 [stable-22](changelog/earth-stable-29.md) · 🧪 [susfs-5](changelog/earth-susfs-10.md) | Per-release deep dives |
-| 🏗️ [BUILD-LEDGER.md](changelog/BUILD-LEDGER.md) | Every CI run **including failures**, with post-mortems |
-| ❌ [DISABLED.md](changelog/DISABLED.md) | Declined features with reasons |
-| 📝 [TEMPLATE.md](changelog/TEMPLATE.md) | How the next entry gets written |
 | 🧰 `tools/verify_device.sh` | **Read-only** runtime report for Termux |
 
 ---
@@ -154,7 +148,7 @@ su -c "cat /sys/devices/system/cpu/cpufreq/policy0/stats/time_in_state"
   `.config`, required symbols linked in, package contents, device lock.
 - ❌ **Not proven:** boot, gaming performance, battery life, runtime hiding.
   **No on-device testing has been performed.**
-- "Expected benefit" in the changelog is a **reasoned expectation**, never a
+- "Expected benefit" in these docs is a **reasoned expectation**, never a
   benchmark claim.
 - Thermal safeguards are never disabled. No CPU/GPU frequency is pinned.
 - Nothing is flashed automatically — every install step is yours.
