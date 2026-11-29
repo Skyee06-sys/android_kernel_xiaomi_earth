@@ -1,0 +1,14 @@
+# Python bytecode from tools/ (never commit generated artifacts)
+__pycache__/
+*.py[cod]
+
+# Local kernel build output
+out/
+*.o
+*.ko
+*.cmd
+.tmp_versions/
+
+# Editor / OS noise
+*.swp
+.DS_Store
