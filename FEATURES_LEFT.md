@@ -5,9 +5,7 @@ Rewritten from verified source facts. This document previously listed the
 original findings are preserved below as a historical record, with their current
 status marked.
 
->  **Authoritative feature status:** [FEATURES.md](FEATURES.md)
-> 📋 **Change history:** [CHANGELOG.md](CHANGELOG.md)
-> ❌ **Decline reasons:** [changelog/DISABLED.md](changelog/DISABLED.md)
+> **Authoritative feature status:** [FEATURES.md](FEATURES.md)
 
 ---
 
@@ -159,4 +157,4 @@ issues. No fix is scheduled.
 
 ## 🔗 Related
 
-[FEATURES.md](FEATURES.md) · [KERNEL_CONFIG.md](KERNEL_CONFIG.md) · [KNOWN_ISSUES.md](KNOWN_ISSUES.md) · [CONTRIBUTING.md](CONTRIBUTING.md) · [CHANGELOG.md](CHANGELOG.md)
+[FEATURES.md](FEATURES.md) · [KERNEL_CONFIG.md](KERNEL_CONFIG.md) · [KNOWN_ISSUES.md](KNOWN_ISSUES.md) · [CONTRIBUTING.md](CONTRIBUTING.md)

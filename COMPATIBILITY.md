@@ -157,7 +157,7 @@ module ABI matching.
 | **KCAL / sound / vibration / charging control** | No verified hardware interface |
 | **`CPU_IDLE_GOV_TEO`, `NET_SCH_DEFAULT`, `ZRAM_DEF_COMP_*`** | Symbols do not exist in 4.19 |
 
-Full list with evidence: [FEATURES.md](FEATURES.md) · [changelog/DISABLED.md](changelog/DISABLED.md)
+Full list with evidence: [FEATURES.md](FEATURES.md)
 
 ---
 

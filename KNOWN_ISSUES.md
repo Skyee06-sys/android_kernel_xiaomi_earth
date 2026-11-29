@@ -1,7 +1,8 @@
 # 🐞 Known Issues — earth Kernel
 
-Real, currently-open limitations. Fixed problems live in
-[changelog/BUILD-LEDGER.md](changelog/BUILD-LEDGER.md) with their post-mortems.
+Real, currently-open limitations. Problems that have been resolved are kept in
+the **Recently fixed** section below, with their root cause and the build that
+fixed them.
 
 **Status vocabulary:** `Open` · `By design` · `Unsupported` · `Fixed in <build>`
 
@@ -183,8 +184,7 @@ dispatch-and-cancel or an accepted build.
 | **If you ever enable it** | Move the `sk_psock_from_strp()` definition above `sk_psock_strp_read()`, inside the same `#if` region. That is pure code motion and restores upstream ordering. |
 
 > Kept because it is a real finding about the vendor tree, even though the code
-> that exposed it was reverted. See post-mortem 8 in
-> [changelog/BUILD-LEDGER.md](changelog/BUILD-LEDGER.md).
+> that exposed it was reverted.
 
 ---
 
@@ -230,4 +230,4 @@ See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## 🔗 Related
 
-[changelog/BUILD-LEDGER.md](changelog/BUILD-LEDGER.md) · [COMPATIBILITY.md](COMPATIBILITY.md) · [SECURITY.md](SECURITY.md) · [CHANGELOG.md](CHANGELOG.md)
+[COMPATIBILITY.md](COMPATIBILITY.md) · [SECURITY.md](SECURITY.md)

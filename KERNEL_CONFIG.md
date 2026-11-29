@@ -36,7 +36,7 @@ kconfiglib, not hand-written.
 
 These are kept in the request list as explicit assertions — they guarantee the
 option stays on even if upstream changes the defconfig. They are **not** new
-features, and the changelog does not count them as additions.
+features, and they are not counted as additions.
 
 ---
 
@@ -265,4 +265,4 @@ CI then asserts, in the **final** `out/.config`:
 
 ## 🔗 Related
 
-[FEATURES.md](FEATURES.md) · [SECURITY.md](SECURITY.md) · [BUILD_GUIDE.md](BUILD_GUIDE.md) · [CHANGELOG.md](CHANGELOG.md)
+[FEATURES.md](FEATURES.md) · [SECURITY.md](SECURITY.md) · [BUILD_GUIDE.md](BUILD_GUIDE.md)

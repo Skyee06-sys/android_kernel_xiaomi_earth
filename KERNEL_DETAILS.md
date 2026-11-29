@@ -6,8 +6,7 @@ below because they remain useful.
 
 > 📌 History: this document previously described commit `13e8442` and the
 > pre-SUSFS artifact-only workflow. That information is superseded — releases are
-> now published publicly and SUSFS builds successfully. See
-> [CHANGELOG.md](CHANGELOG.md) for the progression.
+> now published publicly and SUSFS builds successfully.
 
 ---
 
@@ -172,4 +171,4 @@ rather than re-hosted files.
 
 ## 🔗 Related
 
-[FEATURES.md](FEATURES.md) · [KERNEL_CONFIG.md](KERNEL_CONFIG.md) · [BUILD_GUIDE.md](BUILD_GUIDE.md) · [INSTALLATION.md](INSTALLATION.md) · [COMPATIBILITY.md](COMPATIBILITY.md) · [CHANGELOG.md](CHANGELOG.md)
+[FEATURES.md](FEATURES.md) · [KERNEL_CONFIG.md](KERNEL_CONFIG.md) · [BUILD_GUIDE.md](BUILD_GUIDE.md) · [INSTALLATION.md](INSTALLATION.md) · [COMPATIBILITY.md](COMPATIBILITY.md)
