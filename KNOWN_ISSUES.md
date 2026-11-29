@@ -89,6 +89,39 @@ The module exposes these toggles regardless of kernel support. **Leave them off.
 
 ## 🟡 Open — build/tooling
 
+### KI-014 · `paths-ignore` misses repo-root config files
+
+| | |
+|---|---|
+| **Severity** | 🟡 Low — wastes CI minutes, does not affect artifacts |
+| **Status** | Open |
+| **Affected** | `.github/workflows/blank.yml` trigger filter |
+
+The stable workflow triggers on any push to `main` except:
+
+```yaml
+paths-ignore:
+  - '**.md'
+  - 'tools/**'
+```
+
+That covers documentation and tooling, but **not repo-root config files** such as
+`.gitignore`, `.editorconfig` or `LICENSE`. Adding `.gitignore` in PR #24 fired
+stable run **#30** (`46238861280`) even though no kernel-affecting file changed.
+It was **cancelled** before completing and published nothing; `earth-stable-29`
+and `earth-susfs-10` are unaffected.
+
+**Fix would be** to add the root config files to `paths-ignore`, or switch to a
+positive `paths:` allowlist covering only what actually affects a build. Not done
+yet: editing `blank.yml` itself triggers a build, so the change needs a deliberate
+dispatch-and-cancel or an accepted build.
+
+**Workaround:** after any merge that touches non-`.md`, non-`tools/` files, check
+`gh run list` and cancel an unwanted run with `gh run cancel <id>`.
+
+---
+
+
 ### KI-007 · Toolchain versions are not pinned
 
 | | |
