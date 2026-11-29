@@ -31,6 +31,56 @@ verdict. Compatibility is decided by the **vendor/firmware base**, not a ROM's n
 | **GSI** | 🟠 **Inherits the host vendor** | A GSI over Lineage-24.0 vendor behaves like Lineage; over MIUI vendor it inherits MIUI's constraints |
 | **Different device / mismatched vendor** | 🔴 **No** | DTB and vendor mismatch |
 
+### 📊 Measured: Android 14 (`lineage-21`) vs this kernel (`lineage-24.0`)
+
+Asked directly: *does this work on unofficial LineageOS Android 14?* Verdict
+**🟠 risky, unsupported** — here is the measurement, not a guess.
+
+LineageOS **21 = Android 14**, confirmed from `LineageOS/android` `default.xml`
+@ `lineage-21.0` → `refs/tags/android-14.0.0_r67`. This kernel is built from
+`lineage-24.0` → `android-17.0.0_r1`.
+
+| Check | `lineage-21` (A14) | `lineage-24.0` (this build) |
+|---|---|---|
+| Kernel sublevel | **4.19.306** | **4.19.325** |
+| Branch divergence | — | **12,544 commits ahead, 494 behind** |
+| `mt6768.dts` (→ DTB) | 4,414 lines | 4,423 lines — **11 lines differ** |
+| `earth_defconfig` | 507 lines | 441 lines — **102 lines differ** |
+
+**In favour of booting:** the DTS changes are *additive only* — `lineage-24.0`
+adds `camera_af_hw_node` and `mtee_svp` and retunes `mediatek,rg_dfd_timeout`
+(`0x1ffff` → `0xa0`). **Nothing is removed**, so an Android 14 vendor is unlikely
+to lose a node it needs. Also, only `Image.gz-dtb` is built — **no `dtbo.img` is
+flashed**, which removes a whole class of overlay mismatch.
+
+**Against it:** `lineage-24.0` drops eight MediaTek performance/scheduler options
+that are present in `lineage-21`, and none are re-added by our 147 requested
+options:
+
+```
+CONFIG_MTK_PERF_COMMON      CONFIG_MTK_RESYM
+CONFIG_MTK_FPSGO_V3         CONFIG_MTK_TASK_TURBO
+CONFIG_MTK_MET_PLF          CONFIG_MTK_SCHED_TRACERS
+CONFIG_MTK_SCHED_CPU_PREFER CONFIG_MTK_SCHED_BIG_TASK_MIGRATE
+```
+
+An Android 14 vendor's performance HAL may expect those kernel interfaces. The
+likely symptom is not a boot failure but degraded scheduling, perf-HAL errors in
+`logcat`, or misbehaving camera autofocus.
+
+**Also unknown:** an *unofficial* build may ship its own kernel and vendor tree,
+which this comparison cannot account for.
+
+**The correct fix for Android 14** is to build from the `lineage-21` branch
+(`git clone -b lineage-21 …`) rather than flashing a `lineage-24.0` kernel. That
+is a separate build target and has **not** been done.
+
+> Never boot-tested on any ROM — KI-001. On Android 14 the risk is higher still.
+> If you try it anyway: back up **boot**, keep your ROM ZIP on the device, and
+> check `uname -r` and `getprop ro.vendor.build.fingerprint` first.
+
+---
+
 ### Why the source branch matters
 
 The workflow clones:
