@@ -48,7 +48,8 @@ was made and **what it should improve**. Newest first.
 > Superseded: `earth-stable-22` / `earth-susfs-5` — same kernel config, broken
 > installer (KI-013). Do not flash those; the abort is harmless but writes nothing.
 
-📖 Deep dives: [stable-22](changelog/earth-stable-22.md) · [susfs-5](changelog/earth-susfs-5.md)
+📖 Deep dives: [stable-29](changelog/earth-stable-29.md) · [susfs-10](changelog/earth-susfs-10.md)
+🗄️ Superseded: [stable-22](changelog/earth-stable-22.md) · [susfs-5](changelog/earth-susfs-5.md)
 
 ---
 
