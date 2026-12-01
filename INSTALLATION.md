@@ -78,9 +78,73 @@ getprop ro.vendor.build.fingerprint   # confirm Lineage-24.0-based vendor
 
 ## 🛡️ Step 1 — Back up (your undo button)
 
-TWRP/OrangeFox → **Backup** → select **Boot** and **DTBO** → swipe.
+**Do this before flashing. Without a backup you have no rollback.**
 
-Copy the backup off the phone if you can. **Without this you have no rollback.**
+earth is an **A/B device** (`CONFIG_MTK_AB_OTA_UPDATER=y`). The kernel lives in
+the `boot` partition of your **active slot** — `boot_a` or `boot_b`. That is the
+only partition this ZIP writes. It does **not** flash `dtbo`, `vendor` or `system`,
+and your apps and files are untouched.
+
+### Method 1 — Recovery backup (easiest, no PC, no root)
+
+1. Boot into TWRP / OrangeFox.
+2. **Backup** → tick **Boot** → swipe to back up.
+3. The backup lands in `/sdcard/TWRP/BACKUPS/<serial>/<date>/` as
+   `boot.emmc.win` (plus a `.md5`).
+4. **Copy that folder off the phone** — to a PC, an SD card, or cloud storage.
+   A backup stored only on the phone is useless if the phone will not boot.
+
+> Ticking **DTBO** as well is harmless, but this kernel does not change dtbo, so
+> Boot alone is sufficient to undo it.
+
+### Method 2 — Root shell / Termux (`dd`)
+
+Use this if your recovery has no working Backup, or you want a plain image file.
+Requires root on the **currently running** system.
+
+```bash
+su
+# 1. Which slot am I on?  prints _a or _b
+getprop ro.boot.slot_suffix
+
+# 2. Find the boot block device (path varies by firmware)
+ls -l /dev/block/by-name/boot* 2>/dev/null || \
+ls -l /dev/block/bootdevice/by-name/boot* 2>/dev/null
+
+# 3. Dump the ACTIVE slot's boot partition
+SLOT=$(getprop ro.boot.slot_suffix)
+dd if=/dev/block/by-name/boot$SLOT of=/sdcard/boot-backup$SLOT.img bs=4M
+
+# 4. Confirm it is not empty (expect tens of MB, not 0)
+ls -l /sdcard/boot-backup*.img
+```
+
+If step 2 showed a different directory, use that path in step 3. **Copy the
+`.img` off the phone afterwards.**
+
+To restore it later, from recovery's terminal or a rooted system:
+
+```bash
+dd if=/sdcard/boot-backup_a.img of=/dev/block/by-name/boot_a bs=4M
+```
+
+Match the slot suffix to the slot you are restoring.
+
+### Method 3 — Keep your ROM ZIP (always works)
+
+Download the **exact ROM build you are running** and keep the ZIP on the device
+or a PC. Reflashing it restores its own stock `boot.img`, which undoes any custom
+kernel. This is the fallback that works even with no backup at all — but it also
+resets the ROM, so prefer Method 1 or 2.
+
+### Before you continue
+
+| Check | Why |
+|---|---|
+| Backup exists **and is non-zero in size** | An empty file is not a backup |
+| A copy is **off the phone** | A bootlooping phone cannot hand you its own backup |
+| You can reach recovery: **Power + Volume Up** | Your way back in |
+| You can reach fastboot: **Power + Volume Down** | Last-resort path |
 
 ---
 
