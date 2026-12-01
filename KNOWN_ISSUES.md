@@ -66,19 +66,6 @@ The module exposes these toggles regardless of kernel support. **Leave them off.
 
 ---
 
-### KI-013 · Published ZIPs abort on flash — AnyKernel3 example settings
-
-| | |
-|---|---|
-| **Status** | 🟢 **Fixed in the repository** — needs a rebuild to reach a release |
-| **Severity** | **Critical, now RESOLVED.** `earth-stable-22` / `earth-susfs-5` cannot be installed. **Fixed and rebuilt as `earth-stable-29` / `earth-susfs-10` (2026-11-27).** |
-| **Symptom** | Recovery aborts: `Unable to determine /dev/block/platform/omap/omap_hsmmc.0/by-name/boot partition. Aborting...` |
-| **Root cause 1** | `anykernel.sh:32` ships the Galaxy Nexus example `BLOCK=/dev/block/platform/omap/...`. `ak3-core.sh:941` matches `case $BLOCK in /dev/*)`, takes the absolute-path branch, finds nothing on MT6768, and aborts at `:991`. The MTK `by-name` search (`:972-979`) lives in the `*)` branch and is never reached. |
-| **Root cause 2** | `anykernel.sh:33` `IS_SLOT_DEVICE=0`, but earth is A/B (`earth_defconfig:220 CONFIG_MTK_AB_OTA_UPDATER=y`). `ak3-core.sh:882` `case $IS_SLOT_DEVICE in 1|auto)` never runs, so no `_a`/`_b` suffix. |
-| **Root cause 3** | The example install section was still active: `backup_file init.rc`, `replace_string init.rc …`, `insert_line init.tuna.rc …`, `patch_fstab fstab.tuna …`. Those files do not exist on earth; each errored, and the `init.rc` edit was unwanted. |
-| **Why it hid** | The package check grepped lowercase `^block=` / `^is_slot_device=`. AnyKernel3 `ad53675d` (2024-05-09, *"renamed user set variables"*) made them UPPERCASE, so the pattern matched nothing and `\|\| true` swallowed it. |
-| **Fix** | `BLOCK=boot;`, `IS_SLOT_DEVICE=auto;`, real `kernel.string`, and the install section reduced to `dump_boot; write_boot;` (ak3-core.sh:330 auto-detects `Image.gz-dtb`). All now **hard-asserted** — a wrong value fails the build. |
-| **Not affected** | The compiled kernel image, and the third-party SUSFS module R28. |
 
 ---
 
@@ -212,6 +199,23 @@ dispatch-and-cancel or an accepted build.
 | Kernel would not link | early builds | `path_umount()` is a 5.9 API absent from 4.19 — backported |
 | Duplicate WireGuard symbols | early builds | earth ships WireGuard in-tree; the compat copy compiled it twice |
 | Verifier false failures | build #15 | It checked the whole defconfig including symbols Kconfig legitimately drops |
+| **Published ZIPs could not be flashed** | `earth-stable-29` / `earth-susfs-10` | AnyKernel3 example installer settings were never overridden (`BLOCK` = OMAP path, `IS_SLOT_DEVICE=0` on an A/B device). Full analysis in KI-013 below. |
+
+
+### KI-013 · Published ZIPs abort on flash — AnyKernel3 example settings
+
+| | |
+|---|---|
+| **Status** | 🟢 **Fixed and shipped** in `earth-stable-29` / `earth-susfs-10` |
+| **Severity** | **Critical, now RESOLVED.** `earth-stable-22` / `earth-susfs-5` cannot be installed. **Fixed and rebuilt as `earth-stable-29` / `earth-susfs-10` (built 2026-11-28).** |
+| **Symptom** | Recovery aborts: `Unable to determine /dev/block/platform/omap/omap_hsmmc.0/by-name/boot partition. Aborting...` |
+| **Root cause 1** | `anykernel.sh:32` ships the Galaxy Nexus example `BLOCK=/dev/block/platform/omap/...`. `ak3-core.sh:941` matches `case $BLOCK in /dev/*)`, takes the absolute-path branch, finds nothing on MT6768, and aborts at `:991`. The MTK `by-name` search (`:972-979`) lives in the `*)` branch and is never reached. |
+| **Root cause 2** | `anykernel.sh:33` `IS_SLOT_DEVICE=0`, but earth is A/B (`earth_defconfig:220 CONFIG_MTK_AB_OTA_UPDATER=y`). `ak3-core.sh:882` `case $IS_SLOT_DEVICE in 1|auto)` never runs, so no `_a`/`_b` suffix. |
+| **Root cause 3** | The example install section was still active: `backup_file init.rc`, `replace_string init.rc …`, `insert_line init.tuna.rc …`, `patch_fstab fstab.tuna …`. Those files do not exist on earth; each errored, and the `init.rc` edit was unwanted. |
+| **Why it hid** | The package check grepped lowercase `^block=` / `^is_slot_device=`. AnyKernel3 `ad53675d` (2024-05-09, *"renamed user set variables"*) made them UPPERCASE, so the pattern matched nothing and `\|\| true` swallowed it. |
+| **Fix** | `BLOCK=boot;`, `IS_SLOT_DEVICE=auto;`, real `kernel.string`, and the install section reduced to `dump_boot; write_boot;` (ak3-core.sh:330 auto-detects `Image.gz-dtb`). All now **hard-asserted** — a wrong value fails the build. |
+| **Not affected** | The compiled kernel image, and the third-party SUSFS module R28. |
+
 
 ---
 
